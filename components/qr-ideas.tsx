@@ -13,14 +13,14 @@ import {
 
 export function QRIdeas() {
   const ideas = [
-    { icon: Heart, label: 'Wedding website', color: 'text-rose-500' },
-    { icon: Gift, label: 'Gift registry', color: 'text-purple-500' },
-    { icon: Camera, label: 'Photo sharing', color: 'text-blue-500' },
-    { icon: Music, label: 'Wedding playlist', color: 'text-green-500' },
-    { icon: Church, label: 'Venue directions', color: 'text-orange-500' },
-    { icon: Crown, label: 'RSVP form', color: 'text-pink-500' },
-    { icon: Star, label: 'Thank you message', color: 'text-yellow-500' },
-    { icon: Sun, label: 'Contact info', color: 'text-teal-500' }
+    { icon: Heart, label: 'Wedding website', color: 'text-muted-foreground' },
+    { icon: Gift, label: 'Gift registry', color: 'text-muted-foreground' },
+    { icon: Camera, label: 'Photo sharing', color: 'text-muted-foreground' },
+    { icon: Music, label: 'Wedding playlist', color: 'text-muted-foreground' },
+    { icon: Church, label: 'Venue directions', color: 'text-muted-foreground' },
+    { icon: Crown, label: 'RSVP form', color: 'text-muted-foreground' },
+    { icon: Star, label: 'Thank you message', color: 'text-muted-foreground' },
+    { icon: Sun, label: 'Contact info', color: 'text-muted-foreground' }
   ];
 
   return (
@@ -33,7 +33,7 @@ export function QRIdeas() {
           {ideas.map((item, index) => {
             const IconComponent = item.icon;
             return (
-              <div key={index} className="flex items-center gap-3 p-3 rounded-lg bg-accent/30">
+              <div key={index} className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
                 <IconComponent className={`w-5 h-5 ${item.color}`} />
                 <span className="text-sm text-foreground font-medium">{item.label}</span>
               </div>
