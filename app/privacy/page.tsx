@@ -1,0 +1,121 @@
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
+import { Button } from "@/components/ui/button";
+
+export default function PrivacyPage() {
+  return (
+    <main className="min-h-screen bg-background">
+      <Header />
+      
+      <section className="py-12 md:py-20">
+        <div className="mx-auto max-w-4xl px-6">
+          {/* Back Link */}
+          <div className="mb-8">
+            <Button variant="ghost" size="sm" asChild>
+              <Link href="/">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to Home
+              </Link>
+            </Button>
+          </div>
+
+          {/* Page Header */}
+          <div className="text-center mb-12">
+            <h1 className="font-serif text-4xl md:text-5xl font-medium text-foreground mb-4">
+              Privacy Policy
+            </h1>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Your privacy matters to us. Learn how we protect and handle your information.
+            </p>
+          </div>
+
+          <div className="bg-card rounded-xl border border-border p-8 md:p-12 shadow-sm">
+            <div className="prose prose-slate max-w-none dark:prose-invert">
+              <div className="space-y-8 text-foreground">
+                <div>
+                  <h2 className="text-2xl font-semibold mb-4">Information We Collect</h2>
+                  <p className="text-muted-foreground leading-relaxed">
+                    WedQR is designed with privacy in mind. When you use our QR code generator:
+                  </p>
+                  <ul className="list-disc pl-6 mt-4 space-y-2 text-muted-foreground">
+                    <li>We do not store or save the text or URLs you enter to generate QR codes</li>
+                    <li>QR codes are generated locally in your browser</li>
+                    <li>No personal data is transmitted to our servers during QR code generation</li>
+                    <li>We may collect basic analytics data (page views, general location) to improve our service</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h2 className="text-2xl font-semibold mb-4">How We Use Information</h2>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Any information we collect is used solely to:
+                  </p>
+                  <ul className="list-disc pl-6 mt-4 space-y-2 text-muted-foreground">
+                    <li>Improve the functionality and user experience of our website</li>
+                    <li>Monitor and analyze usage patterns to enhance our services</li>
+                    <li>Ensure the security and proper functioning of our website</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h2 className="text-2xl font-semibold mb-4">Data Security</h2>
+                  <p className="text-muted-foreground leading-relaxed">
+                    We implement appropriate security measures to protect against unauthorized access, 
+                    alteration, disclosure, or destruction of information. Since QR code generation 
+                    happens locally in your browser, your QR code content never leaves your device 
+                    unless you choose to share it.
+                  </p>
+                </div>
+
+                <div>
+                  <h2 className="text-2xl font-semibold mb-4">Third-Party Services</h2>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Our website may use third-party analytics services to help us understand how 
+                    users interact with our site. These services may collect information about your 
+                    visits to our website and other sites to provide us with analytics data.
+                  </p>
+                </div>
+
+                <div>
+                  <h2 className="text-2xl font-semibold mb-4">Cookies</h2>
+                  <p className="text-muted-foreground leading-relaxed">
+                    We may use cookies and similar technologies to enhance your experience on our 
+                    website. These help us remember your preferences and analyze site traffic. 
+                    You can control cookie preferences through your browser settings.
+                  </p>
+                </div>
+
+                <div>
+                  <h2 className="text-2xl font-semibold mb-4">Changes to Privacy Policy</h2>
+                  <p className="text-muted-foreground leading-relaxed">
+                    We may update this privacy policy from time to time. Any changes will be posted 
+                    on this page with an updated effective date. We encourage you to review this 
+                    policy periodically.
+                  </p>
+                </div>
+
+                <div>
+                  <h2 className="text-2xl font-semibold mb-4">Contact Us</h2>
+                  <p className="text-muted-foreground leading-relaxed">
+                    If you have any questions about this privacy policy or our data practices, 
+                    please feel free to contact us through our website.
+                  </p>
+                </div>
+
+                <div className="pt-6 border-t border-border">
+                  <p className="text-sm text-muted-foreground">
+                    Last updated: January 25, 2026
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+    </main>
+  );
+}
