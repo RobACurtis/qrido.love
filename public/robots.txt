@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Host
+Host: https://qrido.love
+
+# Sitemaps
+Sitemap: https://qrido.love/sitemap.xml
