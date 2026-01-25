@@ -1,4 +1,14 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+  title: 'Privacy Policy',
+  description: 'Learn how QRIDO protects your privacy and handles your data. We prioritize your privacy when creating wedding QR codes.',
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
 import { ArrowLeft } from 'lucide-react';
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";

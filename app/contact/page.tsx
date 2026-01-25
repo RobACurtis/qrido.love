@@ -1,6 +1,14 @@
-'use client';
-
+import type { Metadata } from 'next';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+  title: 'Contact Us',
+  description: 'Get in touch with QRIDO for support with your wedding QR codes. We\'re here to help make your special day perfect.',
+  openGraph: {
+    title: 'Contact QRIDO | Wedding QR Code Support',
+    description: 'Need help with your wedding QR codes? Contact our team for support and guidance.',
+  },
+};
 import { ArrowLeft } from 'lucide-react';
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
