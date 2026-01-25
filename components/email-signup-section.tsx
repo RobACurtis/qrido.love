@@ -58,27 +58,32 @@ export function EmailSignupSection() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="max-w-sm mx-auto flex gap-3">
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Enter your email"
-            required
-            disabled={isSubmitting}
-            className="flex-1 px-3 py-2 border border-border rounded focus:ring-2 focus:ring-accent focus:border-transparent outline-none"
-          />
-          <Button
-            type="submit"
-            disabled={!email.trim() || isSubmitting}
-            className="bg-accent hover:bg-accent/90 text-accent-foreground"
-          >
-            {isSubmitting ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              'Subscribe'
-            )}
-          </Button>
+        <form onSubmit={handleSubmit} className="max-w-md mx-auto">
+          <div className="flex flex-col sm:flex-row gap-3">
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter your email"
+              required
+              disabled={isSubmitting}
+              className="flex-1 px-3 py-2 border border-border rounded focus:ring-2 focus:ring-accent focus:border-transparent outline-none"
+            />
+            <Button
+              type="submit"
+              disabled={!email.trim() || isSubmitting}
+              className="bg-accent hover:bg-accent/90 text-accent-foreground sm:shrink-0"
+            >
+              {isSubmitting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                'Subscribe'
+              )}
+            </Button>
+          </div>
+          <p className="text-xs text-gray-500 text-center mt-3">
+            Unsubscribe at any time. We respect your privacy.
+          </p>
         </form>
       </div>
     </section>

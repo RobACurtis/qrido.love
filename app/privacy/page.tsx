@@ -43,6 +43,8 @@ export default function PrivacyPage() {
                     <li>We do not store or save the text or URLs you enter to generate QR codes</li>
                     <li>QR codes are generated locally in your browser</li>
                     <li>No personal data is transmitted to our servers during QR code generation</li>
+                    <li>Email addresses when you subscribe to our newsletter or contact us</li>
+                    <li>Name and message content when you use our contact form</li>
                     <li>We may collect basic analytics data (page views, general location) to improve our service</li>
                   </ul>
                 </div>
@@ -54,6 +56,8 @@ export default function PrivacyPage() {
                   </p>
                   <ul className="list-disc pl-6 mt-4 space-y-2 text-muted-foreground">
                     <li>Improve the functionality and user experience of our website</li>
+                    <li>Send you wedding QR code tips and updates if you subscribe to our newsletter</li>
+                    <li>Respond to your inquiries when you contact us through our contact form</li>
                     <li>Monitor and analyze usage patterns to enhance our services</li>
                     <li>Ensure the security and proper functioning of our website</li>
                   </ul>
@@ -70,20 +74,31 @@ export default function PrivacyPage() {
                 </div>
 
                 <div>
-                  <h2 className="text-2xl font-semibold mb-4">Third-Party Services</h2>
+                  <h2 className="text-2xl font-semibold mb-4">Email Communications</h2>
                   <p className="text-muted-foreground leading-relaxed">
-                    Our website may use third-party analytics services to help us understand how 
-                    users interact with our site. These services may collect information about your 
-                    visits to our website and other sites to provide us with analytics data.
+                    If you subscribe to our newsletter, we will send you wedding QR code tips and 
+                    updates. You can unsubscribe at any time using the link provided in our emails. 
+                    We use Resend as our email service provider to manage and send these communications.
                   </p>
                 </div>
 
                 <div>
-                  <h2 className="text-2xl font-semibold mb-4">Cookies</h2>
+                  <h2 className="text-2xl font-semibold mb-4">Third-Party Services</h2>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Our website may use third-party analytics services to help us understand how 
+                    users interact with our site. We also use Resend for email communications. 
+                    These services may collect information about your visits to our website and 
+                    other sites to provide us with analytics data and email delivery services.
+                  </p>
+                </div>
+
+                <div>
+                  <h2 className="text-2xl font-semibold mb-4">Cookies & Local Storage</h2>
                   <p className="text-muted-foreground leading-relaxed">
                     We may use cookies and similar technologies to enhance your experience on our 
-                    website. These help us remember your preferences and analyze site traffic. 
-                    You can control cookie preferences through your browser settings.
+                    website. We also use local storage in your browser to remember if you've already 
+                    subscribed to our newsletter to avoid showing you the signup popup repeatedly. 
+                    You can control cookie preferences and clear local storage through your browser settings.
                   </p>
                 </div>
 
@@ -100,7 +115,10 @@ export default function PrivacyPage() {
                   <h2 className="text-2xl font-semibold mb-4">Contact Us</h2>
                   <p className="text-muted-foreground leading-relaxed">
                     If you have any questions about this privacy policy or our data practices, 
-                    please feel free to contact us through our website.
+                    please feel free to contact us through our{' '}
+                    <Link href="/contact" className="text-accent hover:text-accent/80 underline">
+                      contact page
+                    </Link>.
                   </p>
                 </div>
 
