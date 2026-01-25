@@ -1,7 +1,7 @@
 import React from "react"
 import type { Metadata } from 'next'
 import { DM_Sans, Playfair_Display, Dancing_Script } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/next'
+import { Analytics } from "@vercel/analytics/next"
 import './globals.css'
 
 const _dmSans = DM_Sans({ subsets: ["latin"] });
