@@ -2,7 +2,7 @@ import { Star } from "lucide-react"
 
 const testimonials = [
   {
-    quote: "WedQR made our invitations so modern and elegant. Guests loved scanning to RSVP!",
+    quote: "QRIDO made our invitations so modern and elegant. Guests loved scanning to RSVP!",
     author: "Emily & James",
     location: "San Francisco, CA",
     rating: 5,
@@ -30,7 +30,7 @@ export function TestimonialsSection() {
             Loved by couples everywhere
           </h2>
           <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-            Join thousands of happy couples who made their weddings smarter with WedQR.
+            Join thousands of happy couples who made their weddings smarter with QRIDO.
           </p>
         </div>
 

@@ -2,7 +2,6 @@
 import { 
   Heart, 
   Gift,
-  Music,
   Camera,
   Sparkles,
   Flower2,
@@ -32,7 +31,6 @@ const icons = [
   { name: 'Flower', component: Flower2 },
   { name: 'Cake', component: Cake },
   { name: 'Gift', component: Gift },
-  { name: 'Music', component: Music },
   { name: 'Camera', component: Camera },
   { name: 'Cross', component: FaCross },
   { name: 'Church', component: FaChurch },
@@ -62,7 +60,7 @@ export function IconPicker({ selectedIcon, onIconSelect }: IconPickerProps) {
       <div className="grid grid-cols-5 gap-2 mt-2">
         <button
           onClick={() => onIconSelect(null)}
-          className={`w-12 h-12 rounded-lg border-2 border-dashed flex items-center justify-center transition-all ${
+          className={`w-12 h-12 rounded-lg border-2 border-dashed flex items-center justify-center transition-all cursor-pointer ${
             selectedIcon === null 
               ? 'border-ring bg-accent scale-110' 
               : 'border-border hover:border-ring/50 hover:scale-105'
@@ -78,7 +76,7 @@ export function IconPicker({ selectedIcon, onIconSelect }: IconPickerProps) {
             <button
               key={icon.name}
               onClick={() => onIconSelect(icon)}
-              className={`w-12 h-12 rounded-lg border-2 flex items-center justify-center transition-all ${
+              className={`w-12 h-12 rounded-lg border-2 flex items-center justify-center transition-all cursor-pointer ${
                 selectedIcon?.name === icon.name
                   ? 'border-ring bg-accent scale-110' 
                   : 'border-border hover:border-ring/50 hover:scale-105'

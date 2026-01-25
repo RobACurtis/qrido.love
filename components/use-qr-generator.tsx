@@ -23,8 +23,7 @@ export function useQRGenerator() {
   const generateQRCode = async (
     text: string, 
     selectedColor: Color, 
-    selectedIcon: Icon | null,
-    labelText?: string
+    selectedIcon: Icon | null
   ) => {
     if (!text.trim()) return;
     
@@ -33,30 +32,9 @@ export function useQRGenerator() {
       const canvas = canvasRef.current;
       if (!canvas) return;
 
-      // Calculate canvas size based on whether we have label text
-      const qrSize = 300;
-      const labelHeight = labelText && labelText.trim() ? 60 : 0;
-      const totalHeight = qrSize + labelHeight + (labelHeight > 0 ? 20 : 0); // Add padding if label exists
-      
-      // Set canvas size
-      canvas.width = qrSize;
-      canvas.height = totalHeight;
-
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      // Fill with white background
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      // Create a temporary canvas for QR code generation
-      const tempCanvas = document.createElement('canvas');
-      tempCanvas.width = qrSize;
-      tempCanvas.height = qrSize;
-
-      // Generate QR code on temp canvas
-      await QRCode.toCanvas(tempCanvas, text, {
-        width: qrSize,
+      // Generate QR code directly on canvas
+      await QRCode.toCanvas(canvas, text, {
+        width: 300,
         margin: 2,
         color: {
           dark: selectedColor.value,
@@ -64,14 +42,14 @@ export function useQRGenerator() {
         }
       });
 
-      // Draw QR code onto main canvas
-      ctx.drawImage(tempCanvas, 0, 0);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
 
       // If icon selected, overlay it
       if (selectedIcon && iconRef.current) {
-        // Create white circle background (center on QR code, not entire canvas)
-        const centerX = qrSize / 2;
-        const centerY = qrSize / 2;
+        // Create white circle background (center on QR code)
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
         const radius = 30;
         
         ctx.fillStyle = '#FFFFFF';
@@ -127,16 +105,6 @@ export function useQRGenerator() {
         });
       }
 
-      // Add label text if provided
-      if (labelText && labelText.trim()) {
-        ctx.fillStyle = selectedColor.value;
-        ctx.font = '18px serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        
-        const labelY = qrSize + (labelHeight / 2) + 10; // Center vertically in label area
-        ctx.fillText(labelText.trim(), canvas.width / 2, labelY);
-      }
       
       setQrCodeUrl(canvas.toDataURL());
     } catch (error) {

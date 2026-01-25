@@ -7,7 +7,6 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
 import { QRTextInput } from "@/components/qr-text-input";
-import { QRTextLabel } from "@/components/qr-text-label";
 import { ColorPicker, colors } from "@/components/color-picker";
 import { IconPicker, icons } from "@/components/icon-picker";
 import { QRCodePreview } from "@/components/qr-code-preview";
@@ -16,7 +15,6 @@ import { useQRGenerator } from "@/components/use-qr-generator";
 
 export default function GeneratePage() {
   const [text, setText] = useState('');
-  const [labelText, setLabelText] = useState('');
   const [selectedColor, setSelectedColor] = useState(colors[0]);
   const [selectedIcon, setSelectedIcon] = useState<typeof icons[0] | null>(null);
   
@@ -30,7 +28,7 @@ export default function GeneratePage() {
   } = useQRGenerator();
 
   const handleGenerateQRCode = () => {
-    generateQRCode(text, selectedColor, selectedIcon, labelText);
+    generateQRCode(text, selectedColor, selectedIcon);
   };
 
   return (
@@ -38,7 +36,7 @@ export default function GeneratePage() {
       <Header />
       
       <section className="py-12 md:py-20">
-        <div className="mx-auto max-w-4xl px-6">
+        <div className="mx-auto max-w-7xl px-6">
           {/* Back Link */}
           <div className="mb-8">
             <Button variant="ghost" size="sm" asChild>
@@ -62,9 +60,8 @@ export default function GeneratePage() {
           <div className="grid lg:grid-cols-2 gap-8 items-start">
             {/* Form Section */}
             <div className="bg-card rounded-xl border border-border p-6 md:p-8 shadow-sm">
-              <div className="space-y-8">
+              <div className="space-y-6">
                 <QRTextInput value={text} onChange={setText} />
-                <QRTextLabel value={labelText} onChange={setLabelText} />
                 <ColorPicker selectedColor={selectedColor} onColorSelect={setSelectedColor} />
                 <IconPicker selectedIcon={selectedIcon} onIconSelect={setSelectedIcon} />
 

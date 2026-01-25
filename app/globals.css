@@ -77,6 +77,7 @@
 @theme inline {
   --font-sans: 'DM Sans', 'DM Sans Fallback', sans-serif;
   --font-serif: 'Playfair Display', 'Playfair Display Fallback', serif;
+  --font-script: 'Dancing Script', 'Dancing Script Fallback', cursive;
   --font-mono: 'Geist Mono', 'Geist Mono Fallback';
   --color-background: var(--background);
   --color-foreground: var(--foreground);

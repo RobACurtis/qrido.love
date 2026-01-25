@@ -39,7 +39,7 @@ export function HowItWorksSection() {
             <div key={step.number} className="relative">
               {/* Connector Line */}
               {index < steps.length - 1 && (
-                <div className="hidden lg:block absolute top-8 left-full w-full h-px bg-border -translate-x-8" />
+                <div className="hidden lg:block absolute top-10 left-full w-full h-px bg-border -translate-x-8" />
               )}
               
               <div className="flex flex-col">

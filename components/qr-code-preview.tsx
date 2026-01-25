@@ -44,25 +44,18 @@ export function QRCodePreview({ qrCodeUrl, onDownload, canvasRef }: QRCodePrevie
           </div>
         </div>
 
-        {qrCodeUrl && (
-          <div className="space-y-4">
-            <Button
-              onClick={onDownload}
-              variant="outline"
-              className="w-full"
-              size="lg"
-            >
-              <Download className="mr-2 h-4 w-4" />
-              Download QR Code
-            </Button>
-            
-            <div className="bg-accent/50 rounded-lg p-4">
-              <p className="text-xs text-muted-foreground text-center">
-                💡 <span className="font-medium">Tip:</span> Right-click and "Save image as..." to save directly
-              </p>
-            </div>
-          </div>
-        )}
+        <div className="space-y-4">
+          <Button
+            onClick={onDownload}
+            variant="outline"
+            className="w-full"
+            size="lg"
+            disabled={!qrCodeUrl}
+          >
+            <Download className="mr-2 h-4 w-4" />
+            Download QR Code
+          </Button>
+        </div>
       </div>
     </div>
   );

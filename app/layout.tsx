@@ -1,32 +1,20 @@
 import React from "react"
 import type { Metadata } from 'next'
-import { DM_Sans, Playfair_Display } from 'next/font/google'
+import { DM_Sans, Playfair_Display, Dancing_Script } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
 const _dmSans = DM_Sans({ subsets: ["latin"] });
 const _playfair = Playfair_Display({ subsets: ["latin"] });
+const dancingScript = Dancing_Script({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'WedQR - Beautiful QR Codes for Your Wedding',
+  title: 'QRIDO - Beautiful QR Codes for Your Wedding',
   description: 'Create elegant, customizable QR codes for your wedding invitations, RSVPs, and special moments.',
   generator: 'v0.app',
   icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
+    icon: '/heart-white.png',
+    apple: '/heart-white.png',
   },
 }
 

@@ -37,7 +37,7 @@ export default function PrivacyPage() {
                 <div>
                   <h2 className="text-2xl font-semibold mb-4">Information We Collect</h2>
                   <p className="text-muted-foreground leading-relaxed">
-                    WedQR is designed with privacy in mind. When you use our QR code generator:
+                    QRIDO is designed with privacy in mind. When you use our QR code generator:
                   </p>
                   <ul className="list-disc pl-6 mt-4 space-y-2 text-muted-foreground">
                     <li>We do not store or save the text or URLs you enter to generate QR codes</li>
