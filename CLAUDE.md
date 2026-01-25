@@ -9,6 +9,7 @@ QRIDO is a beautiful wedding-focused QR code generator that allows couples to cr
 - **QR Generation**: `qrcode` library for canvas-based QR code creation
 - **Icons**: Lucide React + React Icons (Font Awesome)
 - **Fonts**: Google Fonts (DM Sans, Playfair Display, Dancing Script)
+- **Email Service**: Resend API for contact forms and email subscriptions
 
 ## Key Features
 - **Custom QR Code Generation**: Text/URL input with canvas rendering
@@ -17,6 +18,8 @@ QRIDO is a beautiful wedding-focused QR code generator that allows couples to cr
 - **Clean Design**: Removed polaroid effect for simple, clean QR codes
 - **Responsive Layout**: Mobile-first design with wider desktop layout
 - **Download Functionality**: PNG export with proper filename
+- **Email Marketing**: Contact form and email signup with Resend integration
+- **Contact System**: Dedicated contact page with form submissions
 
 ## Project Structure
 ```
@@ -30,10 +33,17 @@ QRIDO is a beautiful wedding-focused QR code generator that allows couples to cr
   header.tsx - Site navigation with heart.png logo
   footer.tsx - Site footer with links
   hero-section.tsx - Landing page hero
+  email-signup-popup.tsx - Modal email subscription form
+  email-signup-section.tsx - Bottom-of-page email signup
+  contact-form.tsx - Contact form component
 /app
   layout.tsx - Root layout with fonts and metadata
-  page.tsx - Home page
+  page.tsx - Home page with email popup
   /generate - QR generator page
+  /contact - Contact page with form
+  /api
+    /add-email - Email subscription endpoint
+    /send-email - Contact form email endpoint
 ```
 
 ## Development Commands
@@ -83,7 +93,30 @@ npm run lint
 - `heart-white.png` - Alternative white version
 - All icons use Lucide React or React Icons libraries
 
+## Email Integration
+### Resend Setup
+- **API Key**: Set `RESEND_API_KEY` in `.env.local`
+- **Sender Email**: Set `SENDER_EMAIL=noreply@website.qrido.love` (must be verified domain)
+- **Receiver Email**: Set `RECEIVER_EMAIL=rob@surfcode.lol` (where contact forms are sent)
+
+### Email Features
+- **Popup Subscription**: Shows after 5 seconds on first visit, uses localStorage to prevent re-showing
+- **Contact Form**: Full form with name, email, message validation and error handling
+- **Section Signup**: Bottom-of-page email signup on all pages
+- **Theme Integration**: All email components use site's accent color instead of pink
+
+### API Endpoints
+- `POST /api/add-email` - Adds email to Resend audience for subscriptions
+- `POST /api/send-email` - Sends contact form messages via Resend
+
 ## Recent Changes
+- Added comprehensive email marketing system with Resend integration
+- Created contact page with form submission functionality
+- Added email signup popup with localStorage persistence
+- Added email signup sections to all pages
+- Updated all pink colors to match site's neutral theme with accent color
+- Removed Features link from navigation
+- Added Contact link to header and footer navigation
 - Removed text label functionality and polaroid effect
 - Simplified QR generation to clean, icon-only output
 - Added comprehensive cursor-pointer styling

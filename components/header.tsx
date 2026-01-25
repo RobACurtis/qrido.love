@@ -27,11 +27,11 @@ export function Header() {
 
         {/* Desktop Navigation */}
         <div className="hidden md:flex items-center gap-8">
-          <Link href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
-            Features
-          </Link>
           <Link href="/generate" className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
             Generate QR
+          </Link>
+          <Link href="/contact" className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
+            Contact
           </Link>
         </div>
 
@@ -65,18 +65,18 @@ export function Header() {
         <div className="md:hidden border-t border-border bg-background px-6 py-4">
           <div className="flex flex-col gap-4">
             <Link
-              href="#features"
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Features
-            </Link>
-            <Link
               href="/generate"
               className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               onClick={() => setIsMenuOpen(false)}
             >
               Generate QR
+            </Link>
+            <Link
+              href="/contact"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Contact
             </Link>
             {/* <div className="flex flex-col gap-2 pt-4 border-t border-border">
               <Button variant="ghost" className="text-sm justify-start">

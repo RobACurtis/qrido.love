@@ -11,6 +11,7 @@ import { ColorPicker, colors } from "@/components/color-picker";
 import { IconPicker, icons } from "@/components/icon-picker";
 import { QRCodePreview } from "@/components/qr-code-preview";
 import { QRIdeas } from "@/components/qr-ideas";
+import { EmailSignupSection } from "@/components/email-signup-section";
 import { useQRGenerator } from "@/components/use-qr-generator";
 
 export default function GeneratePage() {
@@ -21,10 +22,12 @@ export default function GeneratePage() {
   const {
     qrCodeUrl,
     isGenerating,
+    isMobile,
     canvasRef,
     iconRef,
     generateQRCode,
-    downloadQRCode
+    downloadQRCode,
+    copyQRCode
   } = useQRGenerator();
 
   const handleGenerateQRCode = () => {
@@ -84,13 +87,20 @@ export default function GeneratePage() {
               </div>
             </div>
 
-            <QRCodePreview qrCodeUrl={qrCodeUrl} onDownload={downloadQRCode} canvasRef={canvasRef} />
+            <QRCodePreview 
+              qrCodeUrl={qrCodeUrl} 
+              onDownload={downloadQRCode} 
+              onCopy={copyQRCode}
+              isMobile={isMobile}
+              canvasRef={canvasRef} 
+            />
           </div>
 
           <QRIdeas />
         </div>
       </section>
 
+      <EmailSignupSection />
       <Footer />
       
       {/* Hidden icon renderer - used to get SVG markup */}

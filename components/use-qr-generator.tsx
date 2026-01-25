@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import QRCode from 'qrcode';
 
 interface Color {
@@ -17,8 +17,19 @@ interface Icon {
 export function useQRGenerator() {
   const [qrCodeUrl, setQrCodeUrl] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const iconRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const generateQRCode = async (
     text: string, 
@@ -41,6 +52,12 @@ export function useQRGenerator() {
           light: '#FFFFFF'
         }
       });
+
+      // Ensure canvas maintains square aspect ratio
+      canvas.style.width = 'auto';
+      canvas.style.height = 'auto';
+      canvas.style.maxWidth = '100%';
+      canvas.style.maxHeight = '100%';
 
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
@@ -123,12 +140,38 @@ export function useQRGenerator() {
     link.click();
   };
 
+  const copyQRCode = async (): Promise<boolean> => {
+    if (!qrCodeUrl) return false;
+    
+    try {
+      // Convert data URL to blob
+      const response = await fetch(qrCodeUrl);
+      const blob = await response.blob();
+      
+      // Use clipboard API if available
+      if (navigator.clipboard && ClipboardItem) {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            'image/png': blob
+          })
+        ]);
+        return true;
+      }
+    } catch (error) {
+      console.error('Failed to copy QR code:', error);
+      return false;
+    }
+    return false;
+  };
+
   return {
     qrCodeUrl,
     isGenerating,
+    isMobile,
     canvasRef,
     iconRef,
     generateQRCode,
-    downloadQRCode
+    downloadQRCode,
+    copyQRCode
   };
 }

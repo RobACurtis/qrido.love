@@ -5,6 +5,7 @@ const footerLinks = {
   product: [
     { label: "Features", href: "#features" },
     { label: "Generate QR", href: "/generate" },
+    { label: "Contact", href: "/contact" },
   ],
   legal: [
     { label: "Privacy Policy", href: "/privacy" },
