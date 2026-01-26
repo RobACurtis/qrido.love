@@ -6,7 +6,8 @@ import { ArrowLeft, Loader2 } from 'lucide-react';
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
-import { QRTextInput } from "@/components/qr-text-input";
+import { QRTypeSelector, QRType } from "@/components/qr-type-selector";
+import { QRTextInput, QRInputData, formatQRData, isQRDataValid } from "@/components/qr-text-input";
 import { ColorPicker, colors } from "@/components/color-picker";
 import { IconPicker, icons } from "@/components/icon-picker";
 import { QRCodePreview } from "@/components/qr-code-preview";
@@ -15,10 +16,11 @@ import { EmailSignupSection } from "@/components/email-signup-section";
 import { useQRGenerator } from "@/components/use-qr-generator";
 
 export default function GeneratePage() {
-  const [text, setText] = useState('');
+  const [qrType, setQrType] = useState<QRType>('url');
+  const [inputData, setInputData] = useState<QRInputData>({ type: 'url' });
   const [selectedColor, setSelectedColor] = useState(colors[0]);
   const [selectedIcon, setSelectedIcon] = useState<typeof icons[0] | null>(null);
-  
+
   const {
     qrCodeUrl,
     isGenerating,
@@ -30,14 +32,26 @@ export default function GeneratePage() {
     copyQRCode
   } = useQRGenerator();
 
-  const handleGenerateQRCode = () => {
-    generateQRCode(text, selectedColor, selectedIcon);
+  const handleTypeChange = (type: QRType) => {
+    setQrType(type);
+    setInputData({ type });
   };
+
+  const handleInputChange = (data: QRInputData) => {
+    setInputData({ ...data, type: qrType });
+  };
+
+  const handleGenerateQRCode = () => {
+    const formattedData = formatQRData(inputData);
+    generateQRCode(formattedData, selectedColor, selectedIcon);
+  };
+
+  const isValid = isQRDataValid(inputData);
 
   return (
     <main className="min-h-screen bg-background">
       <Header />
-      
+
       <section className="py-12 md:py-20">
         <div className="mx-auto max-w-7xl px-6">
           {/* Back Link */}
@@ -64,14 +78,15 @@ export default function GeneratePage() {
             {/* Form Section */}
             <div className="bg-card rounded-xl border border-border p-6 md:p-8 shadow-sm">
               <div className="space-y-6">
-                <QRTextInput value={text} onChange={setText} />
+                <QRTypeSelector selectedType={qrType} onTypeSelect={handleTypeChange} />
+                <QRTextInput type={qrType} data={inputData} onChange={handleInputChange} />
                 <ColorPicker selectedColor={selectedColor} onColorSelect={setSelectedColor} />
                 <IconPicker selectedIcon={selectedIcon} onIconSelect={setSelectedIcon} />
 
                 {/* Generate Button */}
                 <Button
                   onClick={handleGenerateQRCode}
-                  disabled={!text.trim() || isGenerating}
+                  disabled={!isValid || isGenerating}
                   className="w-full"
                   size="lg"
                 >
@@ -87,12 +102,12 @@ export default function GeneratePage() {
               </div>
             </div>
 
-            <QRCodePreview 
-              qrCodeUrl={qrCodeUrl} 
-              onDownload={downloadQRCode} 
+            <QRCodePreview
+              qrCodeUrl={qrCodeUrl}
+              onDownload={downloadQRCode}
               onCopy={copyQRCode}
               isMobile={isMobile}
-              canvasRef={canvasRef} 
+              canvasRef={canvasRef}
             />
           </div>
 
@@ -102,7 +117,7 @@ export default function GeneratePage() {
 
       <EmailSignupSection />
       <Footer />
-      
+
       {/* Hidden icon renderer - used to get SVG markup */}
       {selectedIcon && (
         <div ref={iconRef} className="hidden">
