@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { ArrowRight } from "lucide-react"
+import Link from "next/link"
 
 export function CTASection() {
   return (
@@ -13,12 +14,11 @@ export function CTASection() {
             No signup, no fees, no limits. Just beautiful QR codes for your wedding.
           </p>
           <div className="mt-10">
-            <Button
-              size="lg"
-              className="bg-background text-foreground hover:bg-background/90 text-base px-8 py-6 rounded-full"
-            >
-              Get Started Free
-              <ArrowRight className="ml-2 w-4 h-4" />
+            <Button asChild size="lg" className="text-base px-8 py-6 rounded-full bg-background text-foreground hover:bg-background/90 text-base px-8 py-6 rounded-full">
+              <Link href="/generate">
+                Get Started Free 
+                <ArrowRight className="ml-2 w-4 h-4" />
+              </Link>
             </Button>
           </div>
         </div>
