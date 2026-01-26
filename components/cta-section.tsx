@@ -7,10 +7,10 @@ export function CTASection() {
       <div className="mx-auto max-w-7xl px-6 py-24 md:py-32">
         <div className="flex flex-col items-center text-center">
           <h2 className="font-serif text-3xl font-medium tracking-tight text-primary-foreground sm:text-4xl md:text-5xl text-balance max-w-3xl">
-            Ready to create your wedding QR codes?
+            Ready to create your free QR code?
           </h2>
           <p className="mt-6 max-w-xl text-lg text-primary-foreground/80">
-            Start for free and upgrade anytime. No credit card required.
+            No signup, no fees, no limits. Just beautiful QR codes for your wedding.
           </p>
           <div className="mt-10">
             <Button

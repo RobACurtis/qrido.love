@@ -1,23 +1,23 @@
 const steps = [
   {
     number: "01",
-    title: "Create Your Account",
-    description: "Sign up in seconds and start customizing your wedding QR codes right away.",
+    title: "Enter Your Link",
+    description: "Paste any URL — your wedding website, RSVP form, photo gallery, or registry.",
   },
   {
     number: "02",
-    title: "Design Your Code",
-    description: "Choose colors, add your names or monogram, and match your wedding theme perfectly.",
+    title: "Choose Your Style",
+    description: "Pick from elegant wedding colors and add a beautiful icon to match your theme.",
   },
   {
     number: "03",
-    title: "Add Your Links",
-    description: "Connect your wedding website, RSVP form, photo gallery, registry, or any other page.",
+    title: "Download Instantly",
+    description: "Your QR code is ready in seconds. Download as a high-quality PNG for free.",
   },
   {
     number: "04",
     title: "Share with Guests",
-    description: "Download your QR code for print or share digitally. Watch the magic happen.",
+    description: "Add it to your invitations, place cards, or signage. It's that simple.",
   },
 ]
 
@@ -30,7 +30,7 @@ export function HowItWorksSection() {
             Simple as saying {"\""}I do{"\""}
           </h2>
           <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-            Get your wedding QR codes ready in just four easy steps.
+            Create your free wedding QR code in four easy steps.
           </p>
         </div>
 

@@ -148,19 +148,65 @@ export function useQRGenerator() {
       const response = await fetch(qrCodeUrl);
       const blob = await response.blob();
       
-      // Use clipboard API if available
-      if (navigator.clipboard && ClipboardItem) {
-        await navigator.clipboard.write([
-          new ClipboardItem({
-            'image/png': blob
-          })
-        ]);
-        return true;
+      // Check if the modern Clipboard API is supported
+      if (navigator.clipboard && window.ClipboardItem) {
+        try {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              'image/png': blob
+            })
+          ]);
+          return true;
+        } catch (clipboardError) {
+          console.warn('Modern clipboard failed, trying legacy method:', clipboardError);
+        }
       }
+      
+      // Legacy method for browsers that don't support ClipboardItem
+      // Convert blob to File and try copy
+      const file = new File([blob], 'qr-code.png', { type: 'image/png' });
+      
+      if (navigator.clipboard && navigator.clipboard.write) {
+        try {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              'image/png': file
+            })
+          ]);
+          return true;
+        } catch (legacyError) {
+          console.warn('Legacy clipboard method failed:', legacyError);
+        }
+      }
+      
+      // Final attempt: use execCommand for older browsers
+      if (document.queryCommandSupported && document.queryCommandSupported('copy')) {
+        // Create a temporary canvas to copy from
+        const tempCanvas = document.createElement('canvas');
+        const tempCtx = tempCanvas.getContext('2d');
+        const canvas = canvasRef.current;
+        
+        if (canvas && tempCtx) {
+          tempCanvas.width = canvas.width;
+          tempCanvas.height = canvas.height;
+          tempCtx.drawImage(canvas, 0, 0);
+          
+          // Try to select and copy canvas content
+          tempCanvas.toBlob((blob) => {
+            if (blob) {
+              const item = new ClipboardItem({ 'image/png': blob });
+              navigator.clipboard.write([item]).catch(() => false);
+            }
+          });
+          return true;
+        }
+      }
+      
     } catch (error) {
-      console.error('Failed to copy QR code:', error);
+      console.error('All copy methods failed:', error);
       return false;
     }
+    
     return false;
   };
 

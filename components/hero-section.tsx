@@ -12,18 +12,18 @@ export function HeroSection() {
           {/* Badge */}
           <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm">
             <span className="inline-block w-2 h-2 rounded-full bg-accent" />
-            <span className="text-muted-foreground">Loved by couples worldwide</span>
+            <span className="text-muted-foreground">100% Free · No signup required</span>
           </div>
 
           {/* Headline */}
           <h1 className="max-w-4xl font-serif text-4xl font-medium tracking-tight text-foreground sm:text-5xl md:text-6xl lg:text-7xl text-balance">
-            Beautiful QR codes for your special day
+            Free QR codes for your wedding
           </h1>
 
           {/* Subheadline */}
           <p className="mt-6 max-w-2xl text-lg text-muted-foreground md:text-xl leading-relaxed">
-            Create elegant, customizable QR codes that match your wedding aesthetic. 
-            Perfect for invitations, RSVPs, registry links, and capturing memories.
+            Create beautiful, customizable QR codes in seconds. Choose your colors,
+            add an icon, and download instantly. No account needed.
           </p>
 
           {/* CTA Buttons */}
