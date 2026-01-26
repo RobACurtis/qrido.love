@@ -8,6 +8,7 @@ import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
 import { QRTypeSelector, QRType } from "@/components/qr-type-selector";
 import { QRTextInput, QRInputData, formatQRData, isQRDataValid } from "@/components/qr-text-input";
+import { QRStyleSelector, QRStyle, qrStyles } from "@/components/qr-style-selector";
 import { ColorPicker, colors } from "@/components/color-picker";
 import { IconPicker, icons } from "@/components/icon-picker";
 import { QRCodePreview } from "@/components/qr-code-preview";
@@ -18,6 +19,7 @@ import { useQRGenerator } from "@/components/use-qr-generator";
 export default function GeneratePage() {
   const [qrType, setQrType] = useState<QRType>('url');
   const [inputData, setInputData] = useState<QRInputData>({ type: 'url' });
+  const [selectedStyle, setSelectedStyle] = useState<QRStyle>(qrStyles[0]);
   const [selectedColor, setSelectedColor] = useState(colors[0]);
   const [selectedIcon, setSelectedIcon] = useState<typeof icons[0] | null>(null);
 
@@ -43,7 +45,7 @@ export default function GeneratePage() {
 
   const handleGenerateQRCode = () => {
     const formattedData = formatQRData(inputData);
-    generateQRCode(formattedData, selectedColor, selectedIcon);
+    generateQRCode(formattedData, selectedColor, selectedIcon, selectedStyle);
   };
 
   const isValid = isQRDataValid(inputData);
@@ -80,6 +82,7 @@ export default function GeneratePage() {
               <div className="space-y-6">
                 <QRTypeSelector selectedType={qrType} onTypeSelect={handleTypeChange} />
                 <QRTextInput type={qrType} data={inputData} onChange={handleInputChange} />
+                <QRStyleSelector selectedStyle={selectedStyle} onStyleSelect={setSelectedStyle} />
                 <ColorPicker selectedColor={selectedColor} onColorSelect={setSelectedColor} />
                 <IconPicker selectedIcon={selectedIcon} onIconSelect={setSelectedIcon} />
 

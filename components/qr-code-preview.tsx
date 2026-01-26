@@ -9,7 +9,7 @@ interface QRCodePreviewProps {
   onDownload: () => void;
   onCopy: () => Promise<boolean>;
   isMobile: boolean;
-  canvasRef: React.RefObject<HTMLCanvasElement | null>;
+  canvasRef: React.RefObject<HTMLDivElement | null>;
 }
 
 export function QRCodePreview({ qrCodeUrl, onDownload, onCopy, isMobile, canvasRef }: QRCodePreviewProps) {
@@ -32,12 +32,12 @@ export function QRCodePreview({ qrCodeUrl, onDownload, onCopy, isMobile, canvasR
         
         <div className="flex justify-center flex-1 items-center">
           <div className="relative w-full">
-            <div 
-              className="bg-secondary rounded-xl p-4 sm:p-6 border-2 border-dashed border-border flex items-center justify-center min-h-[250px] sm:min-h-[300px]"
+            <div
+              className="bg-secondary rounded-xl p-4 sm:p-6 border-2 border-dashed border-border flex items-center justify-center min-h-[250px] sm:min-h-[300px] overflow-hidden"
             >
-              <canvas 
-                ref={canvasRef} 
-                className="max-w-full max-h-full rounded-lg shadow-sm" 
+              <div
+                ref={canvasRef}
+                className="max-w-full rounded-lg shadow-sm [&>canvas]:max-w-full [&>canvas]:h-auto [&>canvas]:rounded-lg"
                 style={{ display: qrCodeUrl ? 'block' : 'none' }}
               />
               {!qrCodeUrl && (
