@@ -86,7 +86,11 @@ export function useQRGenerator() {
           clonedSvg.setAttribute('height', '48');
 
           // Convert SVG to data URL (proper UTF-8 encoding)
-          const svgData = new XMLSerializer().serializeToString(clonedSvg);
+          let svgData = new XMLSerializer().serializeToString(clonedSvg);
+
+          // Replace currentColor with the actual color value
+          svgData = svgData.replace(/currentColor/g, selectedColor.value);
+
           imageDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgData)}`;
         }
       }

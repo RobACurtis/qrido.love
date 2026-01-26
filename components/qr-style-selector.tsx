@@ -1,7 +1,5 @@
 'use client';
 
-import { Square, Circle } from 'lucide-react';
-
 export type DotStyle = 'square' | 'dots' | 'rounded' | 'extra-rounded' | 'classy' | 'classy-rounded';
 export type CornerSquareStyle = 'square' | 'dot' | 'extra-rounded';
 export type CornerDotStyle = 'square' | 'dot';
@@ -57,40 +55,6 @@ interface QRStyleSelectorProps {
   onStyleSelect: (style: QRStyle) => void;
 }
 
-// Mini preview components for each style
-function StylePreview({ style }: { style: QRStyle }) {
-  const getDotClass = () => {
-    switch (style.dotType) {
-      case 'dots':
-        return 'rounded-full';
-      case 'rounded':
-      case 'extra-rounded':
-        return 'rounded-sm';
-      case 'classy':
-      case 'classy-rounded':
-        return 'rounded-sm';
-      default:
-        return '';
-    }
-  };
-
-  const dotClass = getDotClass();
-  const isRound = style.dotType === 'dots';
-
-  return (
-    <div className="grid grid-cols-3 gap-0.5 w-6 h-6">
-      {[...Array(9)].map((_, i) => (
-        <div
-          key={i}
-          className={`w-full h-full bg-current ${dotClass} ${
-            isRound ? 'rounded-full' : ''
-          }`}
-        />
-      ))}
-    </div>
-  );
-}
-
 export function QRStyleSelector({ selectedStyle, onStyleSelect }: QRStyleSelectorProps) {
   return (
     <div className="space-y-3">
@@ -104,14 +68,13 @@ export function QRStyleSelector({ selectedStyle, onStyleSelect }: QRStyleSelecto
             <button
               key={style.id}
               onClick={() => onStyleSelect(style)}
-              className={`flex flex-col items-center gap-1 p-3 rounded-lg border transition-all cursor-pointer ${
+              className={`px-3 py-2 rounded-lg border transition-all cursor-pointer text-xs font-medium ${
                 isSelected
                   ? 'border-primary bg-primary/5 text-primary'
                   : 'border-border bg-background text-muted-foreground hover:border-primary/50 hover:text-foreground'
               }`}
             >
-              <StylePreview style={style} />
-              <span className="text-xs font-medium">{style.name}</span>
+              {style.name}
             </button>
           );
         })}
