@@ -31,6 +31,7 @@ export default function GeneratePage() {
     iconRef,
     generateQRCode,
     downloadQRCode,
+    shareQRCode,
     copyQRCode
   } = useQRGenerator();
 
@@ -108,6 +109,7 @@ export default function GeneratePage() {
             <QRCodePreview
               qrCodeUrl={qrCodeUrl}
               onDownload={downloadQRCode}
+              onShare={shareQRCode}
               onCopy={copyQRCode}
               isMobile={isMobile}
               canvasRef={canvasRef}

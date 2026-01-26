@@ -1,19 +1,29 @@
 'use client';
 
 import { useState } from 'react';
-import { Heart, Download, Copy, Check } from 'lucide-react';
+import { Heart, Download, Copy, Check, Share2 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 
 interface QRCodePreviewProps {
   qrCodeUrl: string;
   onDownload: () => void;
+  onShare: () => Promise<boolean>;
   onCopy: () => Promise<boolean>;
   isMobile: boolean;
   canvasRef: React.RefObject<HTMLDivElement | null>;
 }
 
-export function QRCodePreview({ qrCodeUrl, onDownload, onCopy, isMobile, canvasRef }: QRCodePreviewProps) {
+export function QRCodePreview({ qrCodeUrl, onDownload, onShare, onCopy, isMobile, canvasRef }: QRCodePreviewProps) {
   const [copied, setCopied] = useState(false);
+  const [shared, setShared] = useState(false);
+
+  const handleShare = async () => {
+    const success = await onShare();
+    if (success) {
+      setShared(true);
+      setTimeout(() => setShared(false), 2000);
+    }
+  };
 
   const handleCopy = async () => {
     const success = await onCopy();
@@ -33,7 +43,7 @@ export function QRCodePreview({ qrCodeUrl, onDownload, onCopy, isMobile, canvasR
         <div className="flex justify-center flex-1 items-center">
           <div className="relative w-full">
             <div
-              className="bg-secondary rounded-xl p-4 sm:p-6 border-2 border-dashed border-border flex items-center justify-center min-h-[250px] sm:min-h-[300px] overflow-hidden"
+              className="bg-secondary rounded-xl p-4 sm:p-6 border-2 border-dashed border-border flex items-center justify-center h-[280px] sm:h-[348px] overflow-hidden"
             >
               <div
                 ref={canvasRef}
@@ -58,32 +68,32 @@ export function QRCodePreview({ qrCodeUrl, onDownload, onCopy, isMobile, canvasR
           {isMobile ? (
             <>
               <Button
-                onClick={handleCopy}
+                onClick={handleShare}
                 variant="outline"
                 className="w-full"
                 size="lg"
                 disabled={!qrCodeUrl}
               >
-                {copied ? (
+                {shared ? (
                   <>
                     <Check className="mr-2 h-4 w-4" />
-                    Copied!
+                    Shared!
                   </>
                 ) : (
                   <>
-                    <Copy className="mr-2 h-4 w-4" />
-                    Copy QR Code
+                    <Share2 className="mr-2 h-4 w-4" />
+                    Share QR Code
                   </>
                 )}
               </Button>
               <Button
                 onClick={onDownload}
-                variant="ghost"
+                variant="outline"
                 className="w-full"
-                size="sm"
+                size="lg"
                 disabled={!qrCodeUrl}
               >
-                <Download className="mr-2 h-3 w-3" />
+                <Download className="mr-2 h-4 w-4" />
                 Download
               </Button>
             </>

@@ -19,6 +19,7 @@ export function useQRGenerator() {
   const [qrCodeUrl, setQrCodeUrl] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [supportsShare, setSupportsShare] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
   const iconRef = useRef<HTMLDivElement>(null);
   const qrCodeRef = useRef<QRCodeStyling | null>(null);
@@ -33,6 +34,10 @@ export function useQRGenerator() {
     };
 
     checkMobile();
+    
+    // Check if Web Share API is supported
+    setSupportsShare(typeof navigator.share === 'function');
+    
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
@@ -150,6 +155,29 @@ export function useQRGenerator() {
     }
   };
 
+  const shareQRCode = async (): Promise<boolean> => {
+    if (!qrCodeRef.current) return false;
+
+    try {
+      const rawData = await qrCodeRef.current.getRawData('png');
+      if (!(rawData instanceof Blob)) return false;
+
+      const file = new File([rawData], 'qr-code.png', { type: 'image/png' });
+
+      // Just try to share - let it fail if not supported
+      await navigator.share({ files: [file] });
+      return true;
+    } catch (error: unknown) {
+      // User cancelled
+      if (error instanceof Error && error.name === 'AbortError') {
+        return false;
+      }
+      console.error('Error sharing QR code:', error);
+      return false;
+    }
+  };
+
+
   const copyQRCode = async (): Promise<boolean> => {
     if (!qrCodeRef.current) return false;
 
@@ -159,29 +187,7 @@ export function useQRGenerator() {
 
       const blob = rawData;
 
-      // For mobile: Try Web Share API first for better UX
-      if (isMobile && navigator.share && navigator.canShare) {
-        try {
-          const file = new File([blob], 'qr-code.png', { type: 'image/png' });
-          const canShareFiles = navigator.canShare({ files: [file] });
-          
-          if (canShareFiles) {
-            await navigator.share({
-              files: [file],
-              title: 'QR Code',
-            });
-            return true;
-          }
-        } catch (shareError: any) {
-          // User cancelled the share dialog
-          if (shareError.name === 'AbortError') {
-            return false;
-          }
-          console.log('Share API failed, trying clipboard...', shareError);
-        }
-      }
-
-      // Try Clipboard API (works on modern browsers including many mobile ones)
+      // Try Clipboard API (works on desktop and some Android browsers)
       if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
         try {
           const clipboardItem = new ClipboardItem({
@@ -191,10 +197,10 @@ export function useQRGenerator() {
           return true;
         } catch (clipboardError) {
           console.log('Clipboard API failed:', clipboardError);
+          return false;
         }
       }
 
-      // If we get here, neither method worked
       return false;
     } catch (error) {
       console.error('Error copying QR code:', error);
@@ -206,10 +212,12 @@ export function useQRGenerator() {
     qrCodeUrl,
     isGenerating,
     isMobile,
+    supportsShare,
     canvasRef,
     iconRef,
     generateQRCode,
     downloadQRCode,
+    shareQRCode,
     copyQRCode
   };
 }
