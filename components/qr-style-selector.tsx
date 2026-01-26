@@ -61,7 +61,7 @@ export function QRStyleSelector({ selectedStyle, onStyleSelect }: QRStyleSelecto
       <label className="text-sm font-medium text-foreground">
         QR Style
       </label>
-      <div className="grid grid-cols-5 gap-2">
+      <div className="grid grid-cols-3 gap-2 md:grid-cols-5">
         {qrStyles.map((style) => {
           const isSelected = selectedStyle.id === style.id;
           return (
