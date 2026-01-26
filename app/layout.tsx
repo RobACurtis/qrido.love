@@ -1,12 +1,11 @@
 import React from "react"
 import type { Metadata } from 'next'
-import { DM_Sans, Playfair_Display, Dancing_Script } from 'next/font/google'
+import { DM_Sans } from 'next/font/google'
 import { Analytics } from "@vercel/analytics/next"
+import Script from 'next/script'
 import './globals.css'
 
-const _dmSans = DM_Sans({ subsets: ["latin"] });
-const _playfair = Playfair_Display({ subsets: ["latin"] });
-const dancingScript = Dancing_Script({ subsets: ["latin"] });
+const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: {
@@ -71,9 +70,21 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`font-sans antialiased`}>
+      <body className={`${dmSans.variable} font-sans antialiased`}>
         {children}
         <Analytics />
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-PHPBPT9H7X"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-PHPBPT9H7X');
+          `}
+        </Script>
       </body>
     </html>
   )

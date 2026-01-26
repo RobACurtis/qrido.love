@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { trackEmailSignup } from '@/lib/analytics';
 
 export function EmailSignupSection() {
   const [email, setEmail] = useState('');
@@ -28,6 +29,7 @@ export function EmailSignupSection() {
         setIsSuccess(true);
         setEmail('');
         localStorage.setItem('hasSubscribedToEmail', 'true');
+        trackEmailSignup('section');
       }
     } catch (err) {
       // Silent fail

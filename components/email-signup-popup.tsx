@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { X, Mail, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { trackEmailSignup } from '@/lib/analytics';
 
 interface EmailSignupPopupProps {
   isOpen: boolean;
@@ -38,9 +39,10 @@ export function EmailSignupPopup({ isOpen, onClose }: EmailSignupPopupProps) {
 
       setIsSuccess(true);
       setEmail('');
-      
+
       // Mark as subscribed in localStorage
       localStorage.setItem('hasSubscribedToEmail', 'true');
+      trackEmailSignup('popup');
       
       // Auto-close after success
       setTimeout(() => {

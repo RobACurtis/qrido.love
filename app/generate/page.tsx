@@ -15,6 +15,7 @@ import { QRCodePreview } from "@/components/qr-code-preview";
 import { QRIdeas } from "@/components/qr-ideas";
 import { EmailSignupSection } from "@/components/email-signup-section";
 import { useQRGenerator } from "@/components/use-qr-generator";
+import { trackQRGenerate, trackQRDownload, trackQRShare, trackQRCopy } from "@/lib/analytics";
 
 export default function GeneratePage() {
   const [qrType, setQrType] = useState<QRType>('url');
@@ -47,6 +48,24 @@ export default function GeneratePage() {
   const handleGenerateQRCode = () => {
     const formattedData = formatQRData(inputData);
     generateQRCode(formattedData, selectedColor, selectedIcon, selectedStyle);
+    trackQRGenerate(qrType, !!selectedIcon, selectedStyle.id, selectedColor.name);
+  };
+
+  const handleDownload = () => {
+    downloadQRCode();
+    trackQRDownload();
+  };
+
+  const handleShare = async () => {
+    const success = await shareQRCode();
+    trackQRShare(success);
+    return success;
+  };
+
+  const handleCopy = async () => {
+    const success = await copyQRCode();
+    trackQRCopy(success);
+    return success;
   };
 
   const isValid = isQRDataValid(inputData);
@@ -108,9 +127,9 @@ export default function GeneratePage() {
 
             <QRCodePreview
               qrCodeUrl={qrCodeUrl}
-              onDownload={downloadQRCode}
-              onShare={shareQRCode}
-              onCopy={copyQRCode}
+              onDownload={handleDownload}
+              onShare={handleShare}
+              onCopy={handleCopy}
               isMobile={isMobile}
               canvasRef={canvasRef}
             />

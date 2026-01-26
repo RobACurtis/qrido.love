@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Loader2, Send, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { trackContactSubmit } from '@/lib/analytics';
 
 interface FormData {
   name: string;
@@ -56,7 +57,8 @@ export function ContactForm() {
 
       setIsSuccess(true);
       setFormData({ name: '', email: '', message: '' });
-      
+      trackContactSubmit();
+
       // Reset success state after 5 seconds
       setTimeout(() => {
         setIsSuccess(false);

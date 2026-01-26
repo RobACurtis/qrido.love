@@ -55,7 +55,7 @@ export default function PrivacyPage() {
                     <li>No personal data is transmitted to our servers during QR code generation</li>
                     <li>Email addresses when you subscribe to our newsletter or contact us</li>
                     <li>Name and message content when you use our contact form</li>
-                    <li>We may collect basic analytics data (page views, general location) to improve our service</li>
+                    <li>We collect analytics data including page views, QR code generation events, and download/share actions to improve our service</li>
                   </ul>
                 </div>
 
@@ -94,12 +94,14 @@ export default function PrivacyPage() {
 
                 <div>
                   <h2 className="text-2xl font-semibold mb-4">Third-Party Services</h2>
-                  <p className="text-muted-foreground leading-relaxed">
-                    Our website may use third-party analytics services to help us understand how 
-                    users interact with our site. We also use Resend for email communications. 
-                    These services may collect information about your visits to our website and 
-                    other sites to provide us with analytics data and email delivery services.
+                  <p className="text-muted-foreground leading-relaxed mb-4">
+                    We use the following third-party services:
                   </p>
+                  <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
+                    <li><strong>Google Analytics 4:</strong> We use Google Analytics to understand how visitors interact with our website. This includes tracking page views and anonymous usage events (such as when a QR code is generated or downloaded). Google Analytics may collect information like your IP address, browser type, and device information. You can opt out using the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" className="text-accent hover:text-accent/80 underline">Google Analytics Opt-out Browser Add-on</a>.</li>
+                    <li><strong>Vercel Analytics:</strong> We use Vercel Analytics for performance monitoring and basic visitor insights.</li>
+                    <li><strong>Resend:</strong> We use Resend for email communications, including newsletter delivery and contact form responses.</li>
+                  </ul>
                 </div>
 
                 <div>
@@ -134,7 +136,7 @@ export default function PrivacyPage() {
 
                 <div className="pt-6 border-t border-border">
                   <p className="text-sm text-muted-foreground">
-                    Last updated: January 25, 2026
+                    Last updated: January 26, 2026
                   </p>
                 </div>
               </div>
