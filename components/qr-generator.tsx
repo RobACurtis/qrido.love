@@ -75,9 +75,6 @@ export function QRGenerator({ onGenerate }: QRGeneratorProps) {
   const handleShare = async () => {
     const success = await shareQRCode();
     trackQRShare(success);
-    if (success) {
-      showTipModalWithCooldown('share');
-    }
     return success;
   };
 
@@ -130,6 +127,10 @@ export function QRGenerator({ onGenerate }: QRGeneratorProps) {
             onDownload={handleDownload}
             onShare={handleShare}
             onCopy={handleCopy}
+            onTip={() => {
+              setTipAction('tip');
+              setShowTipModal(true);
+            }}
             isMobile={isMobile}
             canvasRef={canvasRef}
           />

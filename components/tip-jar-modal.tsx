@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { TipAmount } from '@/lib/stripe';
 import { trackTipStarted, trackTipSkipped } from '@/lib/analytics';
 
-export type TipJarAction = 'download' | 'copy' | 'share';
+export type TipJarAction = 'download' | 'copy' | 'share' | 'tip';
 
 interface TipJarModalProps {
   isOpen: boolean;
@@ -24,6 +24,7 @@ const actionMessages: Record<TipJarAction, string> = {
   download: 'Downloaded!',
   copy: 'Copied!',
   share: 'Shared!',
+  tip: 'Thank you!',
 };
 
 export function TipJarModal({ isOpen, onClose, action = 'download' }: TipJarModalProps) {
@@ -88,13 +89,15 @@ export function TipJarModal({ isOpen, onClose, action = 'download' }: TipJarModa
           <X className="h-5 w-5" />
         </button>
 
-        {/* Success badge */}
-        <div className="flex justify-center mb-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-500/10 text-green-600 rounded-full text-sm font-medium">
-            <Check className="w-4 h-4" />
-            {successMessage}
+        {/* Success badge - hide for direct tip action */}
+        {action !== 'tip' && (
+          <div className="flex justify-center mb-4">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-500/10 text-green-600 rounded-full text-sm font-medium">
+              <Check className="w-4 h-4" />
+              {successMessage}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Header */}
         <div className="text-center mb-6">

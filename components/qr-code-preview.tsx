@@ -9,11 +9,12 @@ interface QRCodePreviewProps {
   onDownload: () => void;
   onShare: () => Promise<boolean>;
   onCopy: () => Promise<boolean>;
+  onTip?: () => void;
   isMobile: boolean;
   canvasRef: React.RefObject<HTMLDivElement | null>;
 }
 
-export function QRCodePreview({ qrCodeUrl, onDownload, onShare, onCopy, isMobile, canvasRef }: QRCodePreviewProps) {
+export function QRCodePreview({ qrCodeUrl, onDownload, onShare, onCopy, onTip, isMobile, canvasRef }: QRCodePreviewProps) {
   const [copied, setCopied] = useState(false);
   const [shared, setShared] = useState(false);
 
@@ -86,16 +87,26 @@ export function QRCodePreview({ qrCodeUrl, onDownload, onShare, onCopy, isMobile
                   </>
                 )}
               </Button>
-              <Button
-                onClick={onDownload}
-                variant="outline"
-                className="w-full"
-                size="lg"
-                disabled={!qrCodeUrl}
-              >
-                <Download className="mr-2 h-4 w-4" />
-                Download
-              </Button>
+              <div className="grid grid-cols-2 gap-3">
+                <Button
+                  onClick={onDownload}
+                  variant="outline"
+                  size="lg"
+                  disabled={!qrCodeUrl}
+                >
+                  <Download className="mr-2 h-4 w-4" />
+                  Download
+                </Button>
+                <Button
+                  onClick={onTip}
+                  variant="outline"
+                  size="lg"
+                  disabled={!qrCodeUrl}
+                >
+                  <Heart className="mr-2 h-4 w-4" />
+                  Tip
+                </Button>
+              </div>
             </>
           ) : (
             <div className="grid grid-cols-2 gap-3">
