@@ -7,6 +7,7 @@ import { WhySection } from "@/components/why-section";
 import { ExamplesSection } from "@/components/examples-section";
 import { FAQSection } from "@/components/faq-section";
 import { EmailSignupSection } from "@/components/email-signup-section";
+import { SupportSection } from "@/components/support-section";
 import { Footer } from "@/components/footer";
 import { EmailSignupPopup } from "@/components/email-signup-popup";
 import { ChevronDown } from 'lucide-react';
@@ -77,6 +78,7 @@ export default function Home() {
       {/* Below the fold content - SEO friendly */}
       <div id="learn-more">
         <WhySection />
+        <SupportSection />
         <ExamplesSection />
         <FAQSection />
         <EmailSignupSection />

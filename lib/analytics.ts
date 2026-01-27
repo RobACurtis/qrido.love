@@ -53,3 +53,22 @@ export const trackEmailSignup = (source: 'popup' | 'section' | 'contact') => {
 export const trackContactSubmit = () => {
   trackEvent('contact_submit');
 };
+
+// Tip jar events
+export const trackTipStarted = (amount: string, source: 'modal' | 'section') => {
+  trackEvent('tip_started', {
+    tip_amount: amount,
+    source,
+  });
+};
+
+export const trackTipCompleted = (amountDollars: number) => {
+  trackEvent('tip_completed', {
+    tip_amount_dollars: amountDollars,
+    currency: 'usd',
+  });
+};
+
+export const trackTipSkipped = () => {
+  trackEvent('tip_skipped');
+};
