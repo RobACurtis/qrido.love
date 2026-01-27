@@ -43,11 +43,11 @@ export function QRCodePreview({ qrCodeUrl, onDownload, onShare, onCopy, isMobile
         <div className="flex justify-center flex-1 items-center">
           <div className="relative w-full">
             <div
-              className="bg-secondary rounded-xl p-4 sm:p-6 border-2 border-dashed border-border flex items-center justify-center h-[280px] sm:h-[348px] overflow-hidden"
+              className="bg-secondary rounded-xl p-3 sm:p-6 border-2 border-dashed border-border flex items-center justify-center h-[200px] sm:h-[280px] md:h-[320px] overflow-hidden"
             >
               <div
                 ref={canvasRef}
-                className="max-w-full rounded-lg shadow-sm [&>canvas]:max-w-full [&>canvas]:h-auto [&>canvas]:rounded-lg"
+                className="max-w-full max-h-full rounded-lg shadow-sm [&>canvas]:max-w-[160px] [&>canvas]:sm:max-w-[220px] [&>canvas]:md:max-w-[260px] [&>canvas]:h-auto [&>canvas]:rounded-lg"
                 style={{ display: qrCodeUrl ? 'block' : 'none' }}
               />
               {!qrCodeUrl && (

@@ -1,69 +1,93 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Header } from "@/components/header"
-import { HeroSection } from "@/components/hero-section"
-// import { FeaturesSection } from "@/components/features-section"
-import { HowItWorksSection } from "@/components/how-it-works-section"
-// import { TestimonialsSection } from "@/components/testimonials-section"
-import { CTASection } from "@/components/cta-section"
-import { EmailSignupSection } from "@/components/email-signup-section"
-import { Footer } from "@/components/footer"
-import { EmailSignupPopup } from "@/components/email-signup-popup"
+import { useState } from 'react';
+import { HomepageHeader } from "@/components/homepage-header";
+import { QRGenerator } from "@/components/qr-generator";
+import { WhySection } from "@/components/why-section";
+import { ExamplesSection } from "@/components/examples-section";
+import { FAQSection } from "@/components/faq-section";
+import { EmailSignupSection } from "@/components/email-signup-section";
+import { Footer } from "@/components/footer";
+import { EmailSignupPopup } from "@/components/email-signup-popup";
+import { ChevronDown } from 'lucide-react';
 
 export default function Home() {
   const [showEmailPopup, setShowEmailPopup] = useState(false);
 
-  useEffect(() => {
-    // Check if user has subscribed or recently closed the popup
+  const handleQRGenerated = () => {
     const hasSubscribed = localStorage.getItem('hasSubscribedToEmail');
     const popupClosedAt = localStorage.getItem('emailPopupClosedAt');
-    
-    if (!hasSubscribed && !popupClosedAt) {
-      const timer = setTimeout(() => {
-        setShowEmailPopup(true);
-      }, 5000);
-      
-      return () => clearTimeout(timer);
-    } else if (!hasSubscribed && popupClosedAt) {
-      // Check if 24 hours have passed since popup was closed
+
+    if (hasSubscribed) return;
+
+    if (popupClosedAt) {
       const closedTime = parseInt(popupClosedAt);
       const now = Date.now();
-      const twentyFourHours = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
-      
-      if (now - closedTime > twentyFourHours) {
-        // Remove the close timestamp and show popup again after 5 seconds
-        localStorage.removeItem('emailPopupClosedAt');
-        const timer = setTimeout(() => {
-          setShowEmailPopup(true);
-        }, 5000);
-        
-        return () => clearTimeout(timer);
-      }
+      const twentyFourHours = 24 * 60 * 60 * 1000;
+      if (now - closedTime < twentyFourHours) return;
+      localStorage.removeItem('emailPopupClosedAt');
     }
-  }, []);
+
+    setShowEmailPopup(true);
+  };
 
   const handleClosePopup = () => {
     setShowEmailPopup(false);
-    // Store timestamp when popup was closed
     localStorage.setItem('emailPopupClosedAt', Date.now().toString());
+  };
+
+  const scrollToContent = () => {
+    document.getElementById('learn-more')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
     <main className="min-h-screen bg-background">
-      <Header />
-      <HeroSection />
-      {/* <FeaturesSection /> */}
-      <HowItWorksSection />
-      {/* <TestimonialsSection /> */}
-      <CTASection />
-      <EmailSignupSection />
+      <HomepageHeader />
+
+      {/* Generator Section - Above the fold */}
+      <section className="py-6 sm:py-8 md:py-12 min-h-[calc(100vh-80px)] flex flex-col">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 flex-1">
+          {/* Compact headline for context */}
+          <div className="text-center mb-6 sm:mb-8">
+            <h1 className="font-serif text-2xl sm:text-3xl md:text-4xl font-medium text-foreground mb-2">
+              Create your free QR code
+            </h1>
+            <p className="text-sm sm:text-base text-muted-foreground">
+              No signup required · Download instantly
+            </p>
+          </div>
+
+          {/* QR Generator */}
+          <QRGenerator onGenerate={handleQRGenerated} />
+        </div>
+
+        {/* Scroll indicator - hidden on very small screens */}
+        <div className="hidden sm:flex justify-center mt-8 pb-4">
+          <button
+            onClick={scrollToContent}
+            className="flex flex-col items-center gap-1 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+            aria-label="Scroll to learn more"
+          >
+            <span className="text-xs">Learn more</span>
+            <ChevronDown className="w-5 h-5 animate-bounce" />
+          </button>
+        </div>
+      </section>
+
+      {/* Below the fold content - SEO friendly */}
+      <div id="learn-more">
+        <WhySection />
+        <ExamplesSection />
+        <FAQSection />
+        <EmailSignupSection />
+      </div>
+
       <Footer />
-      
-      <EmailSignupPopup 
-        isOpen={showEmailPopup} 
-        onClose={handleClosePopup} 
+
+      <EmailSignupPopup
+        isOpen={showEmailPopup}
+        onClose={handleClosePopup}
       />
     </main>
-  )
+  );
 }

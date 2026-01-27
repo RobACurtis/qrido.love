@@ -27,8 +27,8 @@ export function Header() {
 
         {/* Desktop Navigation */}
         <div className="hidden md:flex items-center gap-8">
-          <Link href="/generate" className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
-            Generate QR
+          <Link href="/about" className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
+            About
           </Link>
           <Link href="/contact" className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
             Contact
@@ -65,11 +65,11 @@ export function Header() {
         <div className="md:hidden border-t border-border bg-background px-6 py-4">
           <div className="flex flex-col gap-4">
             <Link
-              href="/generate"
+              href="/about"
               className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               onClick={() => setIsMenuOpen(false)}
             >
-              Generate QR
+              About
             </Link>
             <Link
               href="/contact"
