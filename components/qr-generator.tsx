@@ -10,6 +10,7 @@ import { ColorPicker, colors } from "@/components/color-picker";
 import { IconPicker, icons } from "@/components/icon-picker";
 import { QRCodePreview } from "@/components/qr-code-preview";
 import { useQRGenerator } from "@/components/use-qr-generator";
+import { TipJarModal, TipJarAction } from "@/components/tip-jar-modal";
 import { trackQRGenerate, trackQRDownload, trackQRShare, trackQRCopy } from "@/lib/analytics";
 
 interface QRGeneratorProps {
@@ -22,6 +23,9 @@ export function QRGenerator({ onGenerate }: QRGeneratorProps) {
   const [selectedStyle, setSelectedStyle] = useState<QRStyle>(qrStyles[0]);
   const [selectedColor, setSelectedColor] = useState(colors[0]);
   const [selectedIcon, setSelectedIcon] = useState<typeof icons[0] | null>(null);
+  const [showTipModal, setShowTipModal] = useState(false);
+  const [tipAction, setTipAction] = useState<TipJarAction>('download');
+  const [lastTipModalTime, setLastTipModalTime] = useState<number>(0);
 
   const {
     qrCodeUrl,
@@ -51,20 +55,38 @@ export function QRGenerator({ onGenerate }: QRGeneratorProps) {
     onGenerate?.();
   };
 
+  const FIVE_MINUTES = 5 * 60 * 1000;
+
+  const showTipModalWithCooldown = (action: TipJarAction) => {
+    const now = Date.now();
+    if (now - lastTipModalTime > FIVE_MINUTES) {
+      setTipAction(action);
+      setShowTipModal(true);
+      setLastTipModalTime(now);
+    }
+  };
+
   const handleDownload = () => {
     downloadQRCode();
     trackQRDownload();
+    showTipModalWithCooldown('download');
   };
 
   const handleShare = async () => {
     const success = await shareQRCode();
     trackQRShare(success);
+    if (success) {
+      showTipModalWithCooldown('share');
+    }
     return success;
   };
 
   const handleCopy = async () => {
     const success = await copyQRCode();
     trackQRCopy(success);
+    if (success) {
+      showTipModalWithCooldown('copy');
+    }
     return success;
   };
 
@@ -120,6 +142,13 @@ export function QRGenerator({ onGenerate }: QRGeneratorProps) {
           <selectedIcon.component />
         </div>
       )}
+
+      {/* Tip jar modal - shows after download/copy/share (once per session) */}
+      <TipJarModal
+        isOpen={showTipModal}
+        onClose={() => setShowTipModal(false)}
+        action={tipAction}
+      />
     </>
   );
 }
