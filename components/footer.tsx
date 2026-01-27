@@ -3,8 +3,8 @@ import { Heart } from "lucide-react"
 
 const footerLinks = {
   product: [
-    { label: "Features", href: "#features" },
-    { label: "Generate QR", href: "/generate" },
+    { label: "Create QR Code", href: "/" },
+    { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
   ],
   legal: [
