@@ -12,7 +12,7 @@ interface Color {
 
 interface Icon {
   name: string;
-  component: any;
+  component: React.ComponentType<{ className?: string }>;
 }
 
 export function useQRGenerator() {
@@ -199,8 +199,7 @@ export function useQRGenerator() {
           });
           await navigator.clipboard.write([clipboardItem]);
           return true;
-        } catch (clipboardError) {
-          console.log('Clipboard API failed:', clipboardError);
+        } catch {
           return false;
         }
       }
