@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { HomepageHeader } from "@/components/homepage-header";
+import { Header } from "@/components/header";
 import { QRGenerator } from "@/components/qr-generator";
 import { WhySection } from "@/components/why-section";
 import { ExamplesSection } from "@/components/examples-section";
@@ -43,7 +43,7 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-background">
-      <HomepageHeader />
+      <Header />
 
       {/* Generator Section - Above the fold */}
       <section className="py-6 sm:py-8 md:py-12 min-h-[calc(100vh-80px)] flex flex-col">
