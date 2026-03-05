@@ -5,9 +5,11 @@ import { Button } from "@/components/ui/button"
 import { Menu, X } from "lucide-react"
 import { useState } from "react"
 import Image from "next/image"
+import { useAuth } from "@/lib/auth-context"
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const { user, loading, signOut } = useAuth()
 
   return (
     <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
@@ -35,16 +37,29 @@ export function Header() {
           </Link>
         </div>
 
-        {/* <div className="hidden md:flex items-center gap-4">
-          <Button variant="ghost" className="text-sm">
-            Log in
-          </Button>
-          <Button asChild className="text-sm">
-            <Link href="/generate">
-              Get Started
-            </Link>
-          </Button>
-        </div> */}
+        {!loading && (
+          <div className="hidden md:flex items-center gap-4">
+            {user ? (
+              <>
+                <Link href="/profile" className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer">
+                  Profile
+                </Link>
+                <Button variant="ghost" className="text-sm" onClick={() => signOut()}>
+                  Log out
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="ghost" className="text-sm" asChild>
+                  <Link href="/login">Log in</Link>
+                </Button>
+                <Button asChild className="text-sm">
+                  <Link href="/generate">Get Started</Link>
+                </Button>
+              </>
+            )}
+          </div>
+        )}
 
         {/* Mobile Menu Button */}
         <button
@@ -78,16 +93,44 @@ export function Header() {
             >
               Contact
             </Link>
-            {/* <div className="flex flex-col gap-2 pt-4 border-t border-border">
-              <Button variant="ghost" className="text-sm justify-start">
-                Log in
-              </Button>
-              <Button asChild className="text-sm">
-                <Link href="/generate">
-                  Get Started
-                </Link>
-              </Button>
-            </div> */}
+            {!loading && (
+              <div className="flex flex-col gap-2 pt-4 border-t border-border">
+                {user ? (
+                  <>
+                    <Link
+                      href="/profile"
+                      className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      Profile
+                    </Link>
+                    <Button
+                      variant="ghost"
+                      className="text-sm justify-start"
+                      onClick={() => {
+                        signOut();
+                        setIsMenuOpen(false);
+                      }}
+                    >
+                      Log out
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button variant="ghost" className="text-sm justify-start" asChild>
+                      <Link href="/login" onClick={() => setIsMenuOpen(false)}>
+                        Log in
+                      </Link>
+                    </Button>
+                    <Button asChild className="text-sm">
+                      <Link href="/generate" onClick={() => setIsMenuOpen(false)}>
+                        Get Started
+                      </Link>
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}

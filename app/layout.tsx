@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { DM_Sans } from 'next/font/google'
 import { Analytics } from "@vercel/analytics/next"
 import Script from 'next/script'
+import { AuthProvider } from "@/lib/auth-context"
 import './globals.css'
 
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-sans" });
@@ -71,7 +72,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${dmSans.variable} font-sans antialiased`}>
-        {children}
+        <AuthProvider>
+          {children}
+        </AuthProvider>
         <Analytics />
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-PHPBPT9H7X"

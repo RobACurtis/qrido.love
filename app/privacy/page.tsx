@@ -50,9 +50,9 @@ export default function PrivacyPage() {
                     QRIDO is designed with privacy in mind. When you use our QR code generator:
                   </p>
                   <ul className="list-disc pl-6 mt-4 space-y-2 text-muted-foreground">
-                    <li>We do not store or save the text or URLs you enter to generate QR codes</li>
-                    <li>QR codes are generated locally in your browser</li>
-                    <li>No personal data is transmitted to our servers during QR code generation</li>
+                    <li><strong>Account Information:</strong> When you create an account, we collect your name, email address, password, and optionally your wedding date</li>
+                    <li><strong>Saved QR Codes:</strong> If you're logged in, we store your QR code configurations (URLs, text, colors, styles) so you can access them later</li>
+                    <li><strong>QR Generation:</strong> QR codes are generated locally in your browser - the visual QR code itself is not transmitted to our servers</li>
                     <li>Email addresses when you subscribe to our newsletter or contact us</li>
                     <li>Name and message content when you use our contact form</li>
                     <li>We collect analytics data including page views, QR code generation events, and download/share actions to improve our service</li>
@@ -98,6 +98,7 @@ export default function PrivacyPage() {
                     We use the following third-party services:
                   </p>
                   <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
+                    <li><strong>Firebase (Google):</strong> We use Firebase Authentication to manage user accounts and Firebase Firestore to store your profile and saved QR codes. Your data is stored securely on Google's servers. For more information, see <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer" className="text-accent hover:text-accent/80 underline">Firebase Privacy Policy</a>.</li>
                     <li><strong>Google Analytics 4:</strong> We use Google Analytics to understand how visitors interact with our website. This includes tracking page views and anonymous usage events (such as when a QR code is generated or downloaded). Google Analytics may collect information like your IP address, browser type, and device information. You can opt out using the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" className="text-accent hover:text-accent/80 underline">Google Analytics Opt-out Browser Add-on</a>.</li>
                     <li><strong>Vercel Analytics:</strong> We use Vercel Analytics for performance monitoring and basic visitor insights.</li>
                     <li><strong>Resend:</strong> We use Resend for email communications, including newsletter delivery and contact form responses.</li>
@@ -112,6 +113,19 @@ export default function PrivacyPage() {
                     subscribed to our newsletter to avoid showing you the signup popup repeatedly. 
                     You can control cookie preferences and clear local storage through your browser settings.
                   </p>
+                </div>
+
+                <div>
+                  <h2 className="text-2xl font-semibold mb-4">Your Rights</h2>
+                  <p className="text-muted-foreground leading-relaxed">
+                    You have the right to:
+                  </p>
+                  <ul className="list-disc pl-6 mt-4 space-y-2 text-muted-foreground">
+                    <li>Access and download your personal data</li>
+                    <li>Delete your saved QR codes at any time from your profile</li>
+                    <li>Request deletion of your account and all associated data by contacting us</li>
+                    <li>Unsubscribe from marketing emails at any time</li>
+                  </ul>
                 </div>
 
                 <div>
@@ -136,7 +150,7 @@ export default function PrivacyPage() {
 
                 <div className="pt-6 border-t border-border">
                   <p className="text-sm text-muted-foreground">
-                    Last updated: January 26, 2026
+                    Last updated: March 2, 2026
                   </p>
                 </div>
               </div>

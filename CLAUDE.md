@@ -1,124 +1,181 @@
 # QR Generator - Wedding QR Code Creator
 
 ## Project Overview
-QRIDO is a beautiful wedding-focused QR code generator that allows couples to create elegant, customizable QR codes for their special day. The app generates clean QR codes with optional icons and custom colors in a polaroid-style format.
+QRIDO is a beautiful wedding-focused QR code generator that allows couples to create elegant, customizable QR codes for their special day. The app generates clean QR codes with optional icons and custom colors. Users can create accounts to save and manage their QR codes.
 
 ## Tech Stack
 - **Framework**: Next.js 14 with TypeScript
 - **Styling**: TailwindCSS with custom design system
-- **QR Generation**: `qrcode` library for canvas-based QR code creation
+- **QR Generation**: `qr-code-styling` library for canvas-based QR code creation
 - **Icons**: Lucide React + React Icons (Font Awesome)
 - **Fonts**: Google Fonts (DM Sans, Playfair Display, Dancing Script)
+- **Authentication**: Firebase Auth (Email/Password + Google Sign-In)
+- **Database**: Firebase Firestore (user profiles, saved QR codes)
 - **Email Service**: Resend API for contact forms and email subscriptions
 
 ## Key Features
 - **Custom QR Code Generation**: Text/URL input with canvas rendering
 - **Color Customization**: 10 wedding-themed color options (Gold, Navy, Burgundy, etc.)
 - **Icon Overlays**: Religious and wedding-themed icons (Heart, Cross, Church, etc.)
-- **Clean Design**: Removed polaroid effect for simple, clean QR codes
+- **User Authentication**: Email/password and Google sign-in
+- **User Profiles**: Name, email, optional wedding date
+- **Saved QR Codes**: Save, view, edit, and download QR configurations
+- **Password Reset**: Email-based password reset flow
 - **Responsive Layout**: Mobile-first design with wider desktop layout
 - **Download Functionality**: PNG export with proper filename
 - **Email Marketing**: Contact form and email signup with Resend integration
-- **Contact System**: Dedicated contact page with form submissions
 
 ## Project Structure
 ```
-/components
-  /ui - Base UI components (Button, etc.)
-  color-picker.tsx - Color selection interface
-  icon-picker.tsx - Icon selection grid
-  qr-code-preview.tsx - QR display and download
-  qr-text-input.tsx - Text/URL input field
-  use-qr-generator.tsx - Core QR generation logic
-  header.tsx - Site navigation with heart.png logo
-  footer.tsx - Site footer with links
-  hero-section.tsx - Landing page hero
-  email-signup-popup.tsx - Modal email subscription form
-  email-signup-section.tsx - Bottom-of-page email signup
-  contact-form.tsx - Contact form component
 /app
-  layout.tsx - Root layout with fonts and metadata
-  page.tsx - Home page with email popup
-  /generate - QR generator page
+  layout.tsx - Root layout with AuthProvider
+  page.tsx - Home page with QR generator
+  /login - Login/signup page with forgot password
+  /profile - User profile with saved QR codes
+  /generate - Public QR generator page
   /contact - Contact page with form
+  /privacy - Privacy policy
+  /about - About page
   /api
     /add-email - Email subscription endpoint
     /send-email - Contact form email endpoint
+
+/components
+  /ui - Base UI components (Button, etc.)
+  header.tsx - Site navigation (auth-aware)
+  footer.tsx - Site footer with links
+  qr-generator.tsx - Main QR generator component
+  qr-thumbnail.tsx - Small QR preview for saved codes
+  color-picker.tsx - Color selection interface
+  icon-picker.tsx - Icon selection grid
+  qr-code-preview.tsx - QR display and download
+  qr-text-input.tsx - Text/URL input fields
+  qr-style-selector.tsx - QR style options
+  use-qr-generator.tsx - Core QR generation hook
+  contact-form.tsx - Contact form component
+  email-signup-popup.tsx - Modal email subscription
+  email-signup-section.tsx - Bottom-of-page email signup
+
+/lib
+  firebase.ts - Firebase app initialization
+  auth-context.tsx - Auth context provider (signIn, signUp, signOut, resetPassword)
+  saved-qr.ts - Firestore operations for saved QR codes
+  download-qr.ts - Direct download utility for saved QRs
+  analytics.ts - Analytics tracking
+  utils.ts - Utility functions
 ```
 
 ## Development Commands
 ```bash
-# Install dependencies
-npm install
+npm install     # Install dependencies
+npm run dev     # Run development server
+npm run build   # Build for production
+npm run lint    # Linting
+```
 
-# Run development server
-npm run dev
+## Environment Variables
+```bash
+# Firebase
+NEXT_PUBLIC_FIREBASE_API_KEY=
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
+NEXT_PUBLIC_FIREBASE_APP_ID=
 
-# Build for production
-npm run build
+# Resend (Email)
+RESEND_API_KEY=
+SENDER_EMAIL=noreply@website.qrido.love
+RECEIVER_EMAIL=rob@surfcode.lol
 
-# Type checking
-npm run typecheck
+# Stripe
+STRIPE_SECRET_KEY=
+STRIPE_PUBLISHABLE_KEY=
+```
 
-# Linting
-npm run lint
+## Firebase Setup
+
+### Authentication
+- Enable Email/Password provider in Firebase Console
+- Enable Google provider (add authorized domains)
+- Password reset emails handled automatically by Firebase
+
+### Firestore Database
+Security rules:
+```javascript
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      match /qrcodes/{qrId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+  }
+}
+```
+
+### Data Structure
+```
+/users/{userId}
+  - firstName: string
+  - lastName: string
+  - email: string
+  - weddingDate: string | null
+  - createdAt: string (ISO date)
+
+/users/{userId}/qrcodes/{qrId}
+  - name: string
+  - qrType: string (url, phone, email, wifi, text)
+  - inputData: object (QR content data)
+  - styleId: string
+  - colorName: string
+  - colorHex: string
+  - iconId: string | null
+  - createdAt: string (ISO date)
 ```
 
 ## Key Implementation Details
 
+### Authentication Flow
+- AuthProvider wraps app in layout.tsx
+- useAuth hook provides: user, loading, signIn, signUp, signInWithGoogle, signOut, resetPassword
+- Login page handles sign in, sign up, and forgot password
+- Protected routes redirect to /login if not authenticated
+- After login, users redirect to /profile
+
 ### QR Code Generation
-- Uses HTML5 Canvas for rendering
-- Generates clean QR codes without polaroid borders
-- Supports icon overlays with white circular backgrounds
-- 300px default size with 2px margin
+- Uses qr-code-styling library with canvas rendering
+- Supports 5 QR types: URL, Phone, Email, WiFi, Text
+- 5 style presets (Classic, Rounded, Dots, Classy, Elegant)
+- 10 wedding-themed colors
+- 14 icon options including religious symbols
+- 300px output size with 10px margin
 
-### Color System
-- 10 predefined wedding colors with hex values
-- Colors applied to QR code dark pixels
-- Light pixels always white (#FFFFFF)
+### Saved QR Codes
+- Save button appears after generating when logged in
+- Saves QR configuration (not the image) to Firestore
+- Profile page displays saved QRs with thumbnails
+- Actions: Download, Edit (load into generator), Delete
+- QR thumbnails generated on-the-fly using qr-code-styling
 
-### Icon System
-- 14 icons including religious symbols and wedding themes
-- SVG-based icons converted to images for canvas overlay
-- Centered placement with 30px radius white background
-
-### UI/UX Improvements
-- All clickable elements have cursor-pointer
-- Download button always visible but disabled when no QR code
-- Wider layout (max-w-7xl) for better generate button positioning
-- Reduced spacing between form elements
-
-### Assets
-- `heart.png` - Main logo/favicon (QR code with heart icon)
-- `heart-white.png` - Alternative white version
-- All icons use Lucide React or React Icons libraries
-
-## Email Integration
-### Resend Setup
-- **API Key**: Set `RESEND_API_KEY` in `.env.local`
-- **Sender Email**: Set `SENDER_EMAIL=noreply@website.qrido.love` (must be verified domain)
-- **Receiver Email**: Set `RECEIVER_EMAIL=rob@surfcode.lol` (where contact forms are sent)
-
-### Email Features
-- **Popup Subscription**: Shows after 5 seconds on first visit, uses localStorage to prevent re-showing
-- **Contact Form**: Full form with name, email, message validation and error handling
-- **Section Signup**: Bottom-of-page email signup on all pages
-- **Theme Integration**: All email components use site's accent color instead of pink
-
-### API Endpoints
-- `POST /api/add-email` - Adds email to Resend audience for subscriptions
-- `POST /api/send-email` - Sends contact form messages via Resend
+### Header Behavior
+- Logged out: Log in, Get Started buttons
+- Logged in: Profile link, Log out button
+- Mobile: Hamburger menu with same options
 
 ## Recent Changes
-- Added comprehensive email marketing system with Resend integration
-- Created contact page with form submission functionality
-- Added email signup popup with localStorage persistence
-- Added email signup sections to all pages
-- Updated all pink colors to match site's neutral theme with accent color
-- Removed Features link from navigation
-- Added Contact link to header and footer navigation
-- Removed text label functionality and polaroid effect
-- Simplified QR generation to clean, icon-only output
-- Added comprehensive cursor-pointer styling
-- Updated favicon and header logo to use heart.png
-- Improved layout spacing and responsiveness
+- Added Firebase Authentication (Email/Password + Google)
+- Added user registration with name and wedding date
+- Created profile page with saved QR codes
+- Implemented save/load/delete QR code functionality
+- Added QR thumbnail previews for saved codes
+- Added direct download for saved QR codes
+- Added password reset flow
+- Updated privacy policy for Firebase/data collection
+- Added privacy policy agreement to signup
+- Improved error messages for auth (user-friendly)
+- Removed Create QR button from header when logged in
+- Login redirects to profile page
