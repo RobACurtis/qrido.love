@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Calendar, User, Trash2, Pencil, Download } from "lucide-react";
+import { ArrowLeft, Calendar, User, Trash2, Pencil, Download, Plus, ExternalLink } from "lucide-react";
 import { doc, getDoc } from "firebase/firestore";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
@@ -14,6 +14,7 @@ import { downloadSavedQRCode } from "@/lib/download-qr";
 import { useAuth } from "@/lib/auth-context";
 import { db } from "@/lib/firebase";
 import { getSavedQRCodes, deleteQRCode, SavedQRCode } from "@/lib/saved-qr";
+import { getBuckets, deleteBucket, PhotoBucket } from "@/lib/bucket";
 
 interface UserProfile {
   firstName: string;
@@ -30,6 +31,8 @@ export default function ProfilePage() {
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [savedQRCodes, setSavedQRCodes] = useState<SavedQRCode[]>([]);
   const [loadingQRCodes, setLoadingQRCodes] = useState(true);
+  const [buckets, setBuckets] = useState<PhotoBucket[]>([]);
+  const [loadingBuckets, setLoadingBuckets] = useState(true);
   const [qrToLoad, setQrToLoad] = useState<SavedQRCode | null>(null);
   const generatorRef = useRef<HTMLDivElement>(null);
 
@@ -44,6 +47,28 @@ export default function ProfilePage() {
       setLoadingQRCodes(false);
     }
   }, [user]);
+
+  const fetchBuckets = useCallback(async () => {
+    if (!user) return;
+    try {
+      const data = await getBuckets(user.uid);
+      setBuckets(data);
+    } catch (err) {
+      console.error("Error fetching buckets:", err);
+    } finally {
+      setLoadingBuckets(false);
+    }
+  }, [user]);
+
+  const handleDeleteBucket = async (bucketId: string) => {
+    if (!user) return;
+    try {
+      await deleteBucket(user.uid, bucketId);
+      setBuckets((prev) => prev.filter((b) => b.id !== bucketId));
+    } catch (err) {
+      console.error("Error deleting bucket:", err);
+    }
+  };
 
   const handleDeleteQRCode = async (qrCodeId: string) => {
     if (!user) return;
@@ -100,8 +125,9 @@ export default function ProfilePage() {
     if (user) {
       fetchProfile();
       fetchSavedQRCodes();
+      fetchBuckets();
     }
-  }, [user, fetchSavedQRCodes]);
+  }, [user, fetchSavedQRCodes, fetchBuckets]);
 
   if (loading || !user) {
     return (
@@ -174,6 +200,99 @@ export default function ProfilePage() {
                 </div>
               )}
             </div>
+          </div>
+
+          {/* Photo Buckets Section */}
+          <div className="mb-10">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="font-serif text-xl md:text-2xl font-medium text-foreground">
+                My Photo Buckets
+              </h2>
+              <Button size="sm" asChild>
+                <Link href="/buckets/new">
+                  <Plus className="mr-2 h-4 w-4" />
+                  New Bucket
+                </Link>
+              </Button>
+            </div>
+
+            {loadingBuckets ? (
+              <div className="h-24 rounded-xl bg-muted animate-pulse" />
+            ) : buckets.length === 0 ? (
+              <div className="bg-card rounded-xl border border-dashed border-border p-8 text-center">
+                <p className="text-muted-foreground text-sm mb-3">
+                  No photo buckets yet. Create one so guests can upload wedding photos.
+                </p>
+                <Button size="sm" variant="outline" asChild>
+                  <Link href="/buckets/new">
+                    <Plus className="mr-2 h-4 w-4" />
+                    Create your first bucket
+                  </Link>
+                </Button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {buckets.map((bucket) => {
+                  const uploadUrl = typeof window !== "undefined"
+                    ? `${window.location.origin}/upload/${bucket.id}`
+                    : `/upload/${bucket.id}`;
+                  const virtualQR = {
+                    inputData: { type: "url" as const, url: uploadUrl },
+                    colorHex: bucket.qrStyle.colorHex,
+                    styleId: bucket.qrStyle.styleId,
+                    iconId: bucket.qrStyle.iconId,
+                  };
+                  return (
+                    <div
+                      key={bucket.id}
+                      className="bg-card rounded-xl border border-border p-4 shadow-sm"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex-shrink-0">
+                            <QRThumbnail
+                              inputData={virtualQR.inputData}
+                              colorHex={virtualQR.colorHex}
+                              styleId={virtualQR.styleId}
+                              iconId={virtualQR.iconId}
+                              size={48}
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-medium text-foreground truncate">{bucket.name}</p>
+                            <p className="text-xs text-muted-foreground">
+                              Expires {new Date(bucket.expiryDate).toLocaleDateString()}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex gap-1 flex-shrink-0">
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            asChild
+                            className="text-muted-foreground hover:text-primary"
+                            title="View bucket"
+                          >
+                            <Link href={`/buckets/${bucket.id}`}>
+                              <ExternalLink className="w-4 h-4" />
+                            </Link>
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            onClick={() => bucket.id && handleDeleteBucket(bucket.id)}
+                            className="text-muted-foreground hover:text-destructive"
+                            title="Delete bucket"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Saved QR Codes Section */}
