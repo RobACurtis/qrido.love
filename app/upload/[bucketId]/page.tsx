@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { ref, uploadBytesResumable } from "firebase/storage";
-import { ImagePlus, CheckCircle2, XCircle, Loader2, RotateCcw } from "lucide-react";
+import { ImagePlus, CheckCircle2, XCircle, Loader2, RotateCcw, AlertCircle, Clock } from "lucide-react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,15 @@ interface FileEntry {
   error?: string;
 }
 
+interface BucketInfo {
+  name: string;
+  photoLimit: number;
+  photoCount: number;
+  tier: string;
+  isExpired: boolean;
+  canUpload: boolean;
+}
+
 export default function UploadPage() {
   const params = useParams();
   const bucketId = params.bucketId as string;
@@ -32,13 +41,59 @@ export default function UploadPage() {
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [allDone, setAllDone] = useState(false);
+  const [bucketInfo, setBucketInfo] = useState<BucketInfo | null>(null);
+  const [loadingBucket, setLoadingBucket] = useState(true);
+  const [bucketError, setBucketError] = useState<string | null>(null);
   const updateEntryRef = useRef<(id: string, updates: Partial<FileEntry>) => void>(() => {});
 
+  // Fetch bucket info on mount
+  useEffect(() => {
+    if (!bucketId) return;
+
+    async function fetchBucketInfo() {
+      try {
+        const response = await fetch(`/api/bucket-info/${bucketId}`);
+        const data = await response.json();
+
+        if (!response.ok) {
+          if (response.status === 404) {
+            setBucketError("This photo bucket doesn't exist or has been deleted.");
+          } else {
+            setBucketError("Unable to load bucket information. Please try again.");
+          }
+          return;
+        }
+
+        setBucketInfo(data);
+      } catch (err) {
+        console.error("Error fetching bucket info:", err);
+        setBucketError("Unable to load bucket information. Please try again.");
+      } finally {
+        setLoadingBucket(false);
+      }
+    }
+
+    fetchBucketInfo();
+  }, [bucketId]);
+
+  const remainingSlots = bucketInfo
+    ? Math.max(0, bucketInfo.photoLimit - bucketInfo.photoCount)
+    : 0;
+
   const addFiles = useCallback((files: FileList | File[]) => {
+    if (!bucketInfo?.canUpload) return;
+
     const newEntries: FileEntry[] = [];
+    const currentPendingCount = entries.filter(e => e.status === "pending").length;
+    let addedCount = 0;
+
     Array.from(files).forEach((file) => {
       if (!ACCEPTED_TYPES.includes(file.type)) return;
       if (file.size > MAX_SIZE_BYTES) return;
+
+      // Check if we're over the limit
+      if (bucketInfo && (currentPendingCount + addedCount) >= remainingSlots) return;
+
       newEntries.push({
         id: `${Date.now()}-${Math.random()}`,
         file,
@@ -46,10 +101,14 @@ export default function UploadPage() {
         progress: 0,
         status: "pending",
       });
+      addedCount++;
     });
-    setEntries((prev) => [...prev, ...newEntries]);
-    setAllDone(false);
-  }, []);
+
+    if (newEntries.length > 0) {
+      setEntries((prev) => [...prev, ...newEntries]);
+      setAllDone(false);
+    }
+  }, [bucketInfo, entries, remainingSlots]);
 
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) addFiles(e.target.files);
@@ -117,6 +176,16 @@ export default function UploadPage() {
 
     setUploading(false);
     setAllDone(true);
+
+    // Update photo count after upload
+    if (bucketInfo) {
+      const successCount = entries.filter(e => e.status === "done").length;
+      setBucketInfo({
+        ...bucketInfo,
+        photoCount: bucketInfo.photoCount + successCount,
+        canUpload: bucketInfo.photoCount + successCount < bucketInfo.photoLimit,
+      });
+    }
   };
 
   const retryEntry = async (entry: FileEntry) => {
@@ -125,6 +194,86 @@ export default function UploadPage() {
 
   const pendingCount = entries.filter((e) => e.status === "pending").length;
   const doneCount = entries.filter((e) => e.status === "done").length;
+
+  // Loading state
+  if (loadingBucket) {
+    return (
+      <main className="min-h-screen bg-background">
+        <Header />
+        <section className="py-10 md:py-16">
+          <div className="mx-auto max-w-xl px-4 sm:px-6 text-center">
+            <Loader2 className="w-8 h-8 text-primary mx-auto animate-spin mb-4" />
+            <p className="text-muted-foreground">Loading...</p>
+          </div>
+        </section>
+        <Footer />
+      </main>
+    );
+  }
+
+  // Error state
+  if (bucketError) {
+    return (
+      <main className="min-h-screen bg-background">
+        <Header />
+        <section className="py-10 md:py-16">
+          <div className="mx-auto max-w-xl px-4 sm:px-6 text-center">
+            <AlertCircle className="w-12 h-12 text-destructive mx-auto mb-4" />
+            <h1 className="font-serif text-2xl font-medium text-foreground mb-2">
+              Oops!
+            </h1>
+            <p className="text-muted-foreground">{bucketError}</p>
+          </div>
+        </section>
+        <Footer />
+      </main>
+    );
+  }
+
+  // Expired state
+  if (bucketInfo?.isExpired) {
+    return (
+      <main className="min-h-screen bg-background">
+        <Header />
+        <section className="py-10 md:py-16">
+          <div className="mx-auto max-w-xl px-4 sm:px-6 text-center">
+            <Clock className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
+            <h1 className="font-serif text-2xl font-medium text-foreground mb-2">
+              Bucket Expired
+            </h1>
+            <p className="text-muted-foreground">
+              This photo bucket has expired and is no longer accepting uploads.
+            </p>
+          </div>
+        </section>
+        <Footer />
+      </main>
+    );
+  }
+
+  // Limit reached state
+  if (bucketInfo && !bucketInfo.canUpload) {
+    return (
+      <main className="min-h-screen bg-background">
+        <Header />
+        <section className="py-10 md:py-16">
+          <div className="mx-auto max-w-xl px-4 sm:px-6 text-center">
+            <AlertCircle className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
+            <h1 className="font-serif text-2xl font-medium text-foreground mb-2">
+              Photo Limit Reached
+            </h1>
+            <p className="text-muted-foreground mb-2">
+              This bucket has reached its limit of {bucketInfo.photoLimit} photos.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Please contact the bucket owner if you need to upload more photos.
+            </p>
+          </div>
+        </section>
+        <Footer />
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-background">
@@ -139,8 +288,13 @@ export default function UploadPage() {
               Share Your Photos
             </h1>
             <p className="text-muted-foreground text-sm">
-              Upload your wedding photos to share with the couple.
+              Upload your photos to share with the couple.
             </p>
+            {bucketInfo && (
+              <p className="text-xs text-muted-foreground mt-2">
+                {bucketInfo.photoCount} of {bucketInfo.photoLimit} photos used · {remainingSlots} slots remaining
+              </p>
+            )}
           </div>
 
           {/* All done state */}
@@ -151,17 +305,19 @@ export default function UploadPage() {
                 {doneCount} photo{doneCount !== 1 ? "s" : ""} uploaded successfully!
               </p>
               <p className="text-green-700 text-sm mt-1">Thank you for sharing your memories.</p>
-              <Button
-                variant="outline"
-                size="sm"
-                className="mt-3"
-                onClick={() => {
-                  setEntries([]);
-                  setAllDone(false);
-                }}
-              >
-                Upload more
-              </Button>
+              {remainingSlots > doneCount && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-3"
+                  onClick={() => {
+                    setEntries([]);
+                    setAllDone(false);
+                  }}
+                >
+                  Upload more
+                </Button>
+              )}
             </div>
           )}
 
@@ -195,6 +351,14 @@ export default function UploadPage() {
                   onChange={handleFileInput}
                 />
               </label>
+            </div>
+          )}
+
+          {/* Limit warning */}
+          {pendingCount > 0 && pendingCount > remainingSlots && (
+            <div className="mb-4 bg-yellow-50 border border-yellow-200 rounded-xl px-4 py-3 text-sm text-yellow-800">
+              You can only upload {remainingSlots} more photo{remainingSlots !== 1 ? "s" : ""}.
+              Some files will not be uploaded.
             </div>
           )}
 
@@ -280,7 +444,7 @@ export default function UploadPage() {
                   Uploading…
                 </>
               ) : (
-                <>Upload {pendingCount} photo{pendingCount !== 1 ? "s" : ""}</>
+                <>Upload {Math.min(pendingCount, remainingSlots)} photo{Math.min(pendingCount, remainingSlots) !== 1 ? "s" : ""}</>
               )}
             </Button>
           )}

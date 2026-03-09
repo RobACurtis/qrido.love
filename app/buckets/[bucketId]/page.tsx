@@ -3,12 +3,13 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Copy, Check, Download, X, ChevronLeft, ChevronRight, Images, Loader2 } from "lucide-react";
+import { ArrowLeft, Copy, Check, Download, X, ChevronLeft, ChevronRight, Images, Loader2, ArrowUpCircle } from "lucide-react";
 import { ref, listAll, getDownloadURL, getBlob } from "firebase/storage";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
 import { QRThumbnail } from "@/components/qr-thumbnail";
+import { UpgradeModal } from "@/components/upgrade-modal";
 import { downloadSavedQRCode } from "@/lib/download-qr";
 import JSZip from "jszip";
 import { useAuth } from "@/lib/auth-context";
@@ -27,8 +28,10 @@ export default function BucketDetailPage() {
   const searchParams = useSearchParams();
   const bucketId = params.bucketId as string;
   const justCreated = searchParams.get("created") === "true";
+  const justUpgraded = searchParams.get("upgraded") === "true";
 
   const [bucket, setBucket] = useState<PhotoBucket | null>(null);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [loadingBucket, setLoadingBucket] = useState(true);
   const [copied, setCopied] = useState(false);
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -224,10 +227,15 @@ export default function BucketDetailPage() {
             </Button>
           </div>
 
-          {/* Success banner */}
+          {/* Success banners */}
           {justCreated && (
             <div className="mb-6 bg-green-50 border border-green-200 text-green-800 rounded-xl px-5 py-4 text-sm">
               Your photo bucket was created! Share the QR code or link below with your guests.
+            </div>
+          )}
+          {justUpgraded && (
+            <div className="mb-6 bg-green-50 border border-green-200 text-green-800 rounded-xl px-5 py-4 text-sm">
+              Your bucket has been upgraded! Enjoy more photos and extended storage.
             </div>
           )}
 
@@ -289,24 +297,38 @@ export default function BucketDetailPage() {
 
                 <hr className="my-6 border-border" />
 
-                <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-                  <div>
-                    <dt className="text-muted-foreground">Plan</dt>
-                    <dd className="font-medium capitalize">{bucket.tier}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground">Photo limit</dt>
-                    <dd className="font-medium">{bucket.photoLimit}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground">Created</dt>
-                    <dd className="font-medium">{formatDate(bucket.createdAt)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground">Expires</dt>
-                    <dd className="font-medium">{formatDate(bucket.expiryDate)}</dd>
-                  </div>
-                </dl>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm flex-1">
+                    <div>
+                      <dt className="text-muted-foreground">Plan</dt>
+                      <dd className="font-medium capitalize">{bucket.tier}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground">Photo limit</dt>
+                      <dd className="font-medium">{bucket.photoLimit}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground">Created</dt>
+                      <dd className="font-medium">{formatDate(bucket.createdAt)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground">Expires</dt>
+                      <dd className="font-medium">{formatDate(bucket.expiryDate)}</dd>
+                    </div>
+                  </dl>
+
+                  {bucket.tier === "free" && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowUpgradeModal(true)}
+                      className="shrink-0"
+                    >
+                      <ArrowUpCircle className="mr-2 h-4 w-4" />
+                      Upgrade
+                    </Button>
+                  )}
+                </div>
               </div>
 
               {/* Photo Gallery */}
@@ -452,6 +474,16 @@ export default function BucketDetailPage() {
             {lightboxIndex + 1} / {photos.length}
           </div>
         </div>
+      )}
+
+      {/* Upgrade Modal */}
+      {bucket && user && (
+        <UpgradeModal
+          bucket={bucket}
+          userId={user.uid}
+          isOpen={showUpgradeModal}
+          onClose={() => setShowUpgradeModal(false)}
+        />
       )}
     </main>
   );
